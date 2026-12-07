@@ -1,0 +1,35 @@
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>CFBundlePackageType</key>
+            <string>APPL</string>
+        <key>CFBundleName</key>
+            <string>InnerShare</string>
+        <key>CFBundleExecutable</key>
+            <string>innershare</string>
+        <key>CFBundleIdentifier</key>
+            <string>com.innershare.app</string>
+        <key>LSUIElement</key>
+            <true/>
+        <key>CFBundleVersion</key>
+            <string>1.0.0</string>
+        <key>CFBundleGetInfoString</key>
+            <string>InnerShare 局域网文件夹共享工具</string>
+        <key>CFBundleShortVersionString</key>
+            <string>1.0.0</string>
+        <key>CFBundleIconFile</key>
+            <string>icons</string>
+        <key>NSLocalNetworkUsageDescription</key>
+            <string>InnerShare 需要访问本地网络，以发现并连接局域网内的其他设备。</string>
+        <key>NSBonjourServices</key>
+        <array>
+            <string>_innershare._tcp</string>
+        </array>
+        <key>LSMinimumSystemVersion</key>
+            <string>12.0.0</string>
+        <key>NSHighResolutionCapable</key>
+            <string>true</string>
+        <key>NSHumanReadableCopyright</key>
+            <string>© 2026 InnerShare. 保留所有权利。</string>
+    </dict>
+</plist>

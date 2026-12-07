@@ -1,0 +1,32 @@
+.task
+bin
+frontend/dist
+frontend/node_modules
+build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+# Mobile generated (per-machine; overlays hold absolute paths)
+build/ios/xcode/overlay.json
+build/ios/xcode/gen/
+build/android/overlay.json
+build/android/gen/
+# macOS
+.DS_Store
+
+# 早期遗留的二进制文件
+/com.innershare.app
+
+# Wails-generated frontend bindings
+frontend/bindings/com.innershare.app/
+
+# 打包产物（可重新构建；文字说明和校验值仍保留）
+dist/*.zip
+dist/*.exe
+dist/InnerShare.app
+
+# 打包临时目录
+build/package-staging/
+
+# 内部开发记录，不随公开仓库发布
+/InnerShare开发蓝图.md
+/InnerShare 项目说明.md
+/docs/PROGRESS.md
