@@ -1,63 +1,71 @@
 # InnerShare
 
-InnerShare 是一个使用 Wails v3、Go 和原生 JavaScript（Vite）构建的桌面应用：在同一局域网内共享一个文件夹，自动发现其他 InnerShare 设备并浏览、传输文件。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-当前进度：Step 1–10 已完成，版本 1.0.0。托盘常驻、配置、安全文件层、HTTPS 设备通道、mDNS 发现、文件操作、预览、HTTP/WebDAV/SFTP、开机自启、防睡眠、网络变化恢复均已实现，并已生成 macOS 与 Windows 分发包。
+InnerShare is a desktop app built with Wails v3, Go, and vanilla JavaScript (Vite). It shares a folder on your local network, discovers other InnerShare devices automatically, and lets you browse and transfer files between them.
 
-## 开发环境
+Current version: 1.0.1.
 
-- Go 1.26 或更高版本
-- Node.js LTS 和 npm
+## Features
+
+- Share one folder from your computer and discover other InnerShare devices on the same network automatically (via mDNS).
+- Browse, upload, download, rename, create, and delete files and folders.
+- Preview images (including HEIC), PDF, txt, and md files.
+- Show the IP address of each device in the device list (new in 1.0.1).
+- Quick upload from a floating window (new in 1.0.1): when you drag files or folders in Finder on macOS or File Explorer on Windows, a floating window appears around the screen with your connected devices. Drop files onto a device's card to upload them to the root of that device's shared folder. You can turn this on or off in Settings and choose where the window appears (top or bottom center, or any of the four corners).
+- Optional HTTP, WebDAV, and SFTP access for third-party software.
+- Runs in the system tray or menu bar, with optional launch at login and sleep prevention. The Windows tray icon now uses the official app icon (1.0.1).
+- The interface is available in Simplified Chinese and English. Dark mode now uses neutral colors, with a pure black background and title bar (1.0.1).
+
+## Development Requirements
+
+- Go 1.26 or later
+- Node.js LTS and npm
 - Wails CLI v3
 
-## 运行开发版
+## Run in Development
 
-在项目根目录执行：
+From the project root, run:
 
 ```sh
 wails3 dev
 ```
 
-开发模式支持 Go 后端重编译和前端热更新。
+Development mode supports recompiling the Go backend and hot-reloading the frontend.
 
-## 构建
+## Build
 
-应用标识符：`com.innershare.app`，版本在 `build/config.yml` 中维护。
+Application identifier: `com.innershare.app`. The version is maintained in `build/config.yml`.
 
-macOS 通用版（Apple 芯片 + Intel，已做 ad-hoc 签名）：
+macOS universal build (Apple silicon + Intel, ad-hoc signed):
 
 ```sh
 wails3 task darwin:package:universal
 ```
 
-产物为 `bin/innershare.app`，可复制为 `InnerShare.app` 后分发。
+The output is `bin/innershare.app`. You can copy it to `InnerShare.app` before distributing it.
 
-Windows 64 位安装包（在 macOS 交叉编译，需要 `makensis`）：
+Windows 64-bit installer (cross-compiled on macOS; requires `makensis`):
 
 ```sh
 wails3 task windows:package ARCH=amd64 INSTALL_SCOPE=user
 ```
 
-安装包输出到 `bin/InnerShare-amd64-installer.exe`。安装到当前用户目录，
-不需要管理员权限，包含 WebView2 检测与安装、桌面/开始菜单快捷方式，
-卸载时可选择是否保留用户配置。
+The installer is written to `bin/InnerShare-amd64-installer.exe`. It installs to the current user's directory and does not require administrator rights. It checks for and installs WebView2, creates desktop and Start menu shortcuts, and lets you choose whether to keep user settings when uninstalling.
 
-## 分发包
+## Distribution
 
-代码仓库不包含已编译的安装包。后续发布的安装包和版本说明会放在
-GitHub Releases 页面；安装步骤、macOS Gatekeeper / Windows SmartScreen
-与防火墙提示的处理方法见 `dist/README-安装说明.txt`。
+This repository does not include compiled installers. Future installers and release notes will be published on the GitHub Releases page. For installation steps and how to handle macOS Gatekeeper, Windows SmartScreen, and firewall prompts, see `dist/README-安装说明.txt`. That file is the installation guide, written in Chinese.
 
-Windows 10/11 需要 Microsoft Edge WebView2 Runtime（新版系统通常已自带）；
-安装程序会检测并引导安装，缺少时程序也会弹出原生提示框，而不是静默退出。
+Windows 10/11 requires the Microsoft Edge WebView2 Runtime (usually already included on recent systems). The installer detects it and guides you through installing it if it is missing. If it is still missing at startup, the app shows a native dialog instead of quitting silently.
 
-## 同一台电脑模拟两台设备
+## Simulate Two Devices on One Computer
 
-使用 `--config-dir` 为第二个实例指定另一份配置目录，并在界面里给它设置不同的设备通道端口：
+Use `--config-dir` to give the second instance a separate configuration directory, then set a different device channel port for it in the interface:
 
 ```sh
 ./bin/innershare --config-dir "$HOME/Library/Application Support/InnerShare-sim-A"
 ./bin/innershare --config-dir "$HOME/Library/Application Support/InnerShare-sim-B"
 ```
 
-请为每个实例指定不同的配置目录，并在第二个实例中设置不同的设备通道端口。
+Give each instance its own configuration directory, and set a different device channel port in the second instance.
