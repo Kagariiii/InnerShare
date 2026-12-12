@@ -23,10 +23,15 @@ function render() {
   const empty = state.devices.length ? "" : `<div class="empty-state">${state.preview ? "暂无可用设备" : "暂无可用设备"}</div>`;
   const status = state.status ? `<div class="floating-status is-${escapeHtml(state.status.kind)}">${escapeHtml(state.status.text)}</div>` : "";
   root.innerHTML = `<section class="floating-shell ${state.vertical ? "is-vertical" : "is-horizontal"}">
+    <button type="button" class="floating-close" data-action="close-floating" aria-label="关闭" title="关闭">×</button>
     ${cards ? `<div class="device-list">${cards}</div>` : empty}${status}
   </section>`;
   translateDOM(root);
 }
+
+root.addEventListener("click", (event) => {
+  if (event.target.closest?.('[data-action="close-floating"]')) void api.hideFloatingWindow();
+});
 
 function setDevices(devices) {
   state.devices = Array.isArray(devices) ? devices : [];

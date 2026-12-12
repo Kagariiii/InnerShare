@@ -72,4 +72,5 @@
 - 根目录的 `com.innershare.app` 是早期遗留文件，不要动。
 - macOS 拖动检测：NSEvent 监听回调在主线程，只能往 channel 里放事件编号，不能做耗时操作；安装和移除监听要用主线程（`dispatch_sync`）。cgo 的 `//export` 函数只能放在 `.go` 文件里，该文件的前言只能声明 C 函数，C 实现放在 `.m` 文件。
 - macOS 拖动检测用的 `dragwatch_darwin.go` 的 `Run` 持有全局互斥锁，开关快速切换时新一套监听会等旧的移除完才安装，不要去掉这把锁。
+- 悬浮窗的隐藏完全依赖拖动结束事件（鼠标松开）；松开事件若被拖放会话吞掉，窗口会一直停留。悬浮窗右上角有关闭按钮兜底，不要删掉。
 - `wails3 build` 报 `build output "bin/innershare" already exists and is not an object file` 时，是 `bin/` 里残留的 universal 产物，删掉 `bin/innershare` 再构建即可。

@@ -16,6 +16,8 @@ body { color: var(--color-text); font-family: var(--font-ui); }
 .device-copy strong { font-size: 10px; font-weight: 620; }
 .device-copy small { color: var(--color-text-secondary); font-size: 9px; }
 .empty-state { width: 100%; color: var(--color-text-secondary); font-size: 12px; text-align: center; }
+.floating-close { position: absolute; top: 2px; right: 2px; z-index: 1; display: grid; box-sizing: border-box; width: 18px; height: 18px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-secondary); font-size: 14px; line-height: 1; cursor: default; }
+.floating-close:hover { background: var(--color-surface); color: var(--color-text); }
 .floating-status { position: absolute; right: 8px; bottom: 3px; left: 8px; overflow: hidden; color: var(--color-text-secondary); font-size: 10px; text-align: center; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .floating-status.is-success { color: var(--color-success); }
 .floating-status.is-failed { color: var(--color-danger); }
