@@ -41,6 +41,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .peer-os svg { width: 19px; height: 19px; fill: currentColor; }
 .peer-info { display: grid; min-width: 0; flex: 1; gap: var(--space-1); }
 .peer-name { overflow: hidden; color: var(--color-text); font-size: 12px; font-weight: 570; text-overflow: ellipsis; white-space: nowrap; }
+.peer-ip { overflow: hidden; max-width: 100%; color: var(--color-text-secondary); font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: .01em; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 .peer-status { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-tertiary); font-size: 11px; }
 .peer-status .status-dot { width: 6px; height: 6px; flex-basis: 6px; box-shadow: none; }
 .peer-item.is-offline .peer-os, .peer-item.is-offline .peer-name { opacity: .58; }

@@ -9,11 +9,14 @@ export function renderDevices({ peers = [], shareEnabled, activePeer, page }) {
     </button>
     <div class="nav-section-title"><span>附近的设备</span><span class="search-state"><i></i> ${peers.length ? `已发现 ${peers.length} 台` : "搜索中"}</span></div>
     <div class="peer-list">
-      ${peers.length ? peers.map((peer) => `<button class="peer-item ${page === "browser" && activePeer?.id === peer.id ? "is-active" : ""} ${peer.online ? "" : "is-offline"}" data-action="peer" data-id="${peer.id}" title="${peer.name}">
+      ${peers.length ? peers.map((peer) => {
+        const ip = peerIp(peer);
+        return `<button class="peer-item ${page === "browser" && activePeer?.id === peer.id ? "is-active" : ""} ${peer.online ? "" : "is-offline"}" data-action="peer" data-id="${peer.id}" title="${peer.name}">
         <span class="peer-os">${peer.os === "windows" ? windowsIcon : macIcon}</span>
-        <span class="peer-info"><span class="peer-name">${escapeHtml(peer.name)}</span><span class="peer-status"><i class="status-dot ${peer.online ? "is-online" : "is-offline"}"></i>${peer.online ? "在线" : "离线"}${peer.manual ? " · 手动" : ""}</span></span>
+        <span class="peer-info"><span class="peer-name">${escapeHtml(peer.name)}</span>${ip ? `<span class="peer-ip">${escapeHtml(ip)}</span>` : ""}<span class="peer-status"><i class="status-dot ${peer.online ? "is-online" : "is-offline"}"></i>${peer.online ? "在线" : "离线"}${peer.manual ? " · 手动" : ""}</span></span>
         <span class="peer-more" data-action="peer-menu" data-id="${peer.id}" title="更多操作">···</span>
-      </button>`).join("") : `<div class="peer-empty">正在搜索局域网内的设备…</div>`}
+      </button>`;
+      }).join("") : `<div class="peer-empty">正在搜索局域网内的设备…</div>`}
     </div>
     <div class="nav-spacer"></div>
     <button class="nav-item nav-quiet" data-action="manual-add"><span class="nav-icon">＋</span><span>手动添加设备</span></button>
@@ -24,3 +27,10 @@ export function renderDevices({ peers = [], shareEnabled, activePeer, page }) {
 function folderIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2H18.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></svg>'; }
 function settingsIcon() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9z"/></svg>'; }
 function escapeHtml(text) { return String(text).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
+// 只取 IPv4 地址本身，忽略可能附带的端口；非 IPv4 或无效地址返回空字符串。
+function peerIp(peer) {
+  const match = /^(\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?$/.exec(String(peer?.address || "").trim());
+  if (!match) return "";
+  const octets = match[1].split(".");
+  return octets.every((octet) => Number(octet) <= 255) ? match[1] : "";
+}
