@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"log"
@@ -8,11 +9,15 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
 	appservice "com.innershare.app/internal/app"
 	"com.innershare.app/internal/auth"
 	"com.innershare.app/internal/config"
+	"com.innershare.app/internal/dragwatch"
+	"com.innershare.app/internal/floating"
 	"com.innershare.app/internal/logx"
+	"com.innershare.app/internal/supervise"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -55,6 +60,8 @@ func main() {
 	var window *application.WebviewWindow
 	var tray *application.SystemTray
 	quitting := false
+	dragWatchContext, stopDragWatch := context.WithCancel(context.Background())
+	dragWatchDone := make(chan struct{})
 
 	app := application.New(application.Options{
 		Name:        "InnerShare",
@@ -82,6 +89,8 @@ func main() {
 			DisableQuitOnLastWindowClosed: true,
 		},
 		OnShutdown: func() {
+			stopDragWatch()
+			close(dragWatchDone)
 			if tray != nil {
 				tray.Destroy()
 			}
@@ -140,6 +149,9 @@ func main() {
 			},
 		},
 	})
+	service.SetMainWindow(window)
+	floatingWindow := floating.NewWindow(app)
+	service.SetFloatingWindow(floatingWindow)
 	window.Center()
 	// Wails v3 在 macOS/Windows 上把原生文件拖放交给 Go 侧事件；
 	// JS 侧的 common:WindowFilesDropped 事件不会自动广播，因此这里转发给前端。
@@ -153,6 +165,18 @@ func main() {
 		if !quitting {
 			event.Cancel()
 			window.Hide()
+		}
+	})
+
+	// This step deliberately wires only the dragwatch callbacks; platform
+	// detection remains a no-op until the dedicated macOS/Windows steps.
+	supervise.Loop(logger, "外部文件拖动检测", supervise.DefaultRestartDelay, dragWatchDone, func() {
+		err := dragwatch.New().Run(dragWatchContext, dragwatch.Callbacks{
+			DragStarted: func() { service.ShowFloatingWindow() },
+			DragEnded:   func() { service.HideFloatingWindowAfter(1500 * time.Millisecond) },
+		})
+		if err != nil && logger != nil {
+			logger.Warnf("外部文件拖动检测停止：%v", err)
 		}
 	})
 

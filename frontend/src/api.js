@@ -74,7 +74,7 @@ function demoConfig() {
 }
 
 function demoSettings() {
-  return { autoStart: false, keepAwake: true, downloadDir: "/Users/lin/Downloads", logDir: "", version: "0.1.0" };
+  return { autoStart: false, keepAwake: true, floatingEnabled: true, floatingPosition: "top-center", downloadDir: "/Users/lin/Downloads", logDir: "", version: "0.1.0" };
 }
 
 const demoMarkdown = `# InnerShare 共享说明
@@ -219,6 +219,41 @@ export async function getSettings() {
 export async function saveSettings(settings) {
   if (!hasNativeHost()) return { ...demoSettings(), ...settings };
   return service.SaveSettings(settings);
+}
+
+export async function showFloatingPreview() {
+  if (!hasNativeHost()) return;
+  return service.ShowFloatingPreview();
+}
+
+export async function hideFloatingWindow() {
+  if (!hasNativeHost()) return;
+  return service.HideFloatingWindow();
+}
+
+export async function listFloatingDevices() {
+  if (!hasNativeHost()) return copy(demoPeers.filter((peer) => peer.online && peer.hasSavedPassword));
+  return service.ListFloatingDevices();
+}
+
+export async function requestFloatingUpload(peerID, paths) {
+  if (!hasNativeHost()) return;
+  return service.RequestFloatingUpload(peerID, paths);
+}
+
+export async function showMainWindow() {
+  if (!hasNativeHost()) return;
+  return service.ShowMainWindow();
+}
+
+export async function notifyFloatingUploadQueued() {
+  if (!hasNativeHost()) return;
+  return service.NotifyFloatingUploadQueued();
+}
+
+export async function notifyFloatingUploadFailed(message) {
+  if (!hasNativeHost()) return;
+  return service.NotifyFloatingUploadFailed(message);
 }
 
 export async function chooseDownloadDir() {
@@ -446,4 +481,29 @@ export function onCertificateChanged(handler) {
 export function onShareState(handler) {
   if (!hasNativeHost()) return () => {};
   return Events.On("share:state", (event) => handler(event.data));
+}
+
+export function onFloatingDevices(handler) {
+  if (!hasNativeHost()) return () => {};
+  return Events.On("floating:devices", (event) => handler(event.data || []));
+}
+
+export function onFloatingPreview(handler) {
+  if (!hasNativeHost()) return () => {};
+  return Events.On("floating:preview", (event) => handler(Boolean(event.data)));
+}
+
+export function onFloatingPosition(handler) {
+  if (!hasNativeHost()) return () => {};
+  return Events.On("floating:position", (event) => handler(String(event.data || "top-center")));
+}
+
+export function onFloatingUploadRequest(handler) {
+  if (!hasNativeHost()) return () => {};
+  return Events.On("floating:upload-request", (event) => handler(event.data));
+}
+
+export function onFloatingUploadStatus(handler) {
+  if (!hasNativeHost()) return () => {};
+  return Events.On("floating:upload-status", (event) => handler(event.data || {}));
 }

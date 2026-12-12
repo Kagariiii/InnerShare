@@ -57,8 +57,12 @@ type Service struct {
 	transfers *transfer.Manager
 	protocols *protocols.Manager
 
-	keepAwake keepAwakeController
-	netwatch  *netwatch.Watcher
+	keepAwake          keepAwakeController
+	netwatch           *netwatch.Watcher
+	floatingWindow     *application.WebviewWindow
+	mainWindow         *application.WebviewWindow
+	floatingMu         sync.Mutex
+	floatingHideCancel chan struct{}
 
 	// 系统启动项操作，测试时可替换，避免写入真实 LaunchAgents/注册表。
 	autoStartEnabled func() (bool, error)
@@ -183,20 +187,24 @@ type ShareSettingsInput struct {
 
 // SettingsView 是通用设置页需要的数据。
 type SettingsView struct {
-	AutoStart   bool   `json:"autoStart"`
-	KeepAwake   bool   `json:"keepAwake"`
-	DownloadDir string `json:"downloadDir"`
-	LogDir      string `json:"logDir"`
-	Version     string `json:"version"`
+	AutoStart        bool   `json:"autoStart"`
+	KeepAwake        bool   `json:"keepAwake"`
+	FloatingEnabled  bool   `json:"floatingEnabled"`
+	FloatingPosition string `json:"floatingPosition"`
+	DownloadDir      string `json:"downloadDir"`
+	LogDir           string `json:"logDir"`
+	Version          string `json:"version"`
 	// Warning 是保存后需要提示用户的一次性说明（例如开发模式下开启自启动）。
 	Warning string `json:"warning,omitempty"`
 }
 
 // SettingsInput 是 SaveSettings 的输入。
 type SettingsInput struct {
-	AutoStart   bool   `json:"autoStart"`
-	KeepAwake   bool   `json:"keepAwake"`
-	DownloadDir string `json:"downloadDir"`
+	AutoStart        bool   `json:"autoStart"`
+	KeepAwake        bool   `json:"keepAwake"`
+	FloatingEnabled  bool   `json:"floatingEnabled"`
+	FloatingPosition string `json:"floatingPosition"`
+	DownloadDir      string `json:"downloadDir"`
 }
 
 // GetConfig 返回“我的共享”页需要的配置，密码只返回是否已设置。
@@ -322,11 +330,13 @@ func (s *Service) GetSettings() SettingsView {
 		autoStart = enabled
 	}
 	return SettingsView{
-		AutoStart:   autoStart,
-		KeepAwake:   cfg.KeepAwake,
-		DownloadDir: cfg.DownloadDir,
-		LogDir:      filepath.Join(s.store.Dir(), "logs"),
-		Version:     Version,
+		AutoStart:        autoStart,
+		KeepAwake:        cfg.KeepAwake,
+		FloatingEnabled:  cfg.FloatingEnabled,
+		FloatingPosition: cfg.FloatingPosition,
+		DownloadDir:      cfg.DownloadDir,
+		LogDir:           filepath.Join(s.store.Dir(), "logs"),
+		Version:          Version,
 	}
 }
 
@@ -335,6 +345,12 @@ func (s *Service) SaveSettings(input SettingsInput) (SettingsView, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if strings.TrimSpace(input.FloatingPosition) == "" {
+		input.FloatingPosition = config.FloatingTopCenter
+	}
+	if !validFloatingPosition(input.FloatingPosition) {
+		return SettingsView{}, errors.New("悬浮窗位置无效")
+	}
 	downloadDir := strings.TrimSpace(input.DownloadDir)
 	if downloadDir == "" {
 		return SettingsView{}, errors.New("请选择下载位置")
@@ -376,6 +392,8 @@ func (s *Service) SaveSettings(input SettingsInput) (SettingsView, error) {
 	err = s.store.Update(func(cfg *config.Config) error {
 		cfg.AutoStart = autoStartEnabled
 		cfg.KeepAwake = input.KeepAwake
+		cfg.FloatingEnabled = input.FloatingEnabled
+		cfg.FloatingPosition = input.FloatingPosition
 		cfg.DownloadDir = abs
 		return nil
 	})
@@ -383,6 +401,12 @@ func (s *Service) SaveSettings(input SettingsInput) (SettingsView, error) {
 		return SettingsView{}, err
 	}
 	s.applyKeepAwake(s.store.Snapshot())
+	if !input.FloatingEnabled {
+		s.HideFloatingWindow()
+	}
+	if s.app != nil {
+		s.app.Event.Emit("floating:position", input.FloatingPosition)
+	}
 	s.record("已保存通用设置")
 
 	view := s.GetSettings()

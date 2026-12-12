@@ -226,6 +226,8 @@ function settingsPayload(form) {
   return {
     autoStart: Boolean(form.elements.autoStart?.checked),
     keepAwake: Boolean(form.elements.keepAwake?.checked),
+    floatingEnabled: Boolean(form.elements.floatingEnabled?.checked),
+    floatingPosition: String(form.elements.floatingPosition?.value || "top-center"),
     downloadDir: String(data.get("downloadDir") || "").trim(),
   };
 }
@@ -549,35 +551,52 @@ function handleDroppedFiles(filenames) {
   uploadLocalPaths(filenames);
 }
 
-async function uploadLocalPaths(localPaths) {  const peer = state.activePeer;
-  if (!peer || state.page !== "browser") {
+async function uploadLocalPaths(localPaths, options = {}) {
+  const peer = options.peer || state.activePeer;
+  const floatingDrop = Boolean(options.floatingDrop);
+  if (!peer || (!floatingDrop && state.page !== "browser")) {
     toast("请先打开一台设备的文件夹", "info");
     return;
   }
   if (!peer.online) {
     toast("设备已离线", "error");
+    if (floatingDrop) {
+      await api.showMainWindow();
+      await api.notifyFloatingUploadFailed("设备已离线");
+    }
     return;
   }
   const paths = (localPaths || []).filter(Boolean);
   if (!paths.length) return;
-  const remoteDir = state.currentPath;
+  const remoteDir = floatingDrop ? "/" : state.currentPath;
 
   let inspection;
   try {
     inspection = await api.inspectUpload({ peerId: peer.id, remoteDir, localPaths: paths });
   } catch (error) {
+    if (floatingDrop) await api.showMainWindow();
     toast(api.errorMessage(error), "error");
+    if (floatingDrop) await api.notifyFloatingUploadFailed(api.errorMessage(error));
     return;
   }
   if (!inspection?.ok) {
+    if (floatingDrop) await api.showMainWindow();
     await handleOperationFailure(inspection, peer);
+    if (floatingDrop) await api.notifyFloatingUploadFailed(inspection?.message || "上传失败");
     return;
   }
   if (inspection.invalid?.length) {
     const first = inspection.invalid[0];
     const suffix = inspection.invalid.length > 1 ? `（共 ${inspection.invalid.length} 项）` : "";
+    if (floatingDrop) await api.showMainWindow();
     toast(`“${first.name}”无法上传：${first.message}${suffix}`, "error");
-    if (!inspection.items?.length) return;
+    if (!inspection.items?.length) {
+      if (floatingDrop) {
+        await api.showMainWindow();
+        await api.notifyFloatingUploadFailed(first.message || "没有可上传的文件");
+      }
+      return;
+    }
   }
 
   const dirs = [];
@@ -587,6 +606,7 @@ async function uploadLocalPaths(localPaths) {  const peer = state.activePeer;
     let remoteName = item.name;
     let folderDecision = "";
     if (item.exists) {
+      if (floatingDrop) await api.showMainWindow();
       const decision = await chooseConflict(item.name, applyAll);
       if (!decision) return;
       if (decision.applyToAll) applyAll = decision.mode;
@@ -624,19 +644,28 @@ async function uploadLocalPaths(localPaths) {  const peer = state.activePeer;
 
   if (!files.length && !dirs.length) {
     toast("没有需要上传的文件", "info");
+    if (floatingDrop) {
+      await api.showMainWindow();
+      await api.notifyFloatingUploadFailed("没有需要上传的文件");
+    }
     return;
   }
   let result;
   try {
     result = await api.startUpload({ peerId: peer.id, remoteDir, dirs: [...new Set(dirs)], files });
   } catch (error) {
+    if (floatingDrop) await api.showMainWindow();
     toast(api.errorMessage(error), "error");
+    if (floatingDrop) await api.notifyFloatingUploadFailed(api.errorMessage(error));
     return;
   }
   if (!result?.ok) {
+    if (floatingDrop) await api.showMainWindow();
     await handleOperationFailure(result, peer);
+    if (floatingDrop) await api.notifyFloatingUploadFailed(result?.message || "上传失败");
     return;
   }
+  if (floatingDrop) await api.notifyFloatingUploadQueued();
   state.transferVisible = true;
   state.transferExpanded = true;
   render({ preserveScroll: true });
@@ -1066,6 +1095,14 @@ app.addEventListener("click", async (event) => {
     }
     return;
   }
+  if (action === "preview-floating") {
+    try {
+      await api.showFloatingPreview();
+    } catch (error) {
+      toast(api.errorMessage(error), "error");
+    }
+    return;
+  }
   if (action === "change-download") {
     try {
       const selected = await api.chooseDownloadDir();
@@ -1087,6 +1124,15 @@ app.addEventListener("click", async (event) => {
       toast(api.errorMessage(error), "error");
     }
   }
+});
+
+app.addEventListener("change", (event) => {
+  if (event.target?.name !== "floatingEnabled") return;
+  const enabled = Boolean(event.target.checked);
+  const position = document.querySelector('#settings-form [name="floatingPosition"]');
+  const previewButton = document.querySelector('[data-action="preview-floating"]');
+  if (position) position.disabled = !enabled;
+  if (previewButton) previewButton.disabled = !enabled;
 });
 
 app.addEventListener("contextmenu", (event) => {
@@ -1194,6 +1240,11 @@ api.onTransfersComplete(async (result) => {
 // 从访达或资源管理器拖入文件/文件夹。
 // Go 侧转发的事件作为兜底；正常情况下上面接管的运行时入口已经处理了拖放。
 api.onFilesDropped((filenames) => handleDroppedFiles(filenames));
+
+api.onFloatingUploadRequest((request) => {
+  if (!request?.peer || !Array.isArray(request.paths)) return;
+  void uploadLocalPaths(request.paths, { peer: request.peer, floatingDrop: true });
+});
 
 // 设备发现、上线/离线时刷新左侧列表。浏览中的设备下线时提示。
 api.onPeersChanged((peers) => {

@@ -270,6 +270,7 @@ func (s *Service) ConnectPeer(input ConnectPeerInput) PeerPathView {
 	}
 
 	s.logInfo("已连接设备：%s (%s:%d)", device.Name, device.Address, device.Port)
+	s.notifyFloatingDevices()
 	return PeerPathView{
 		OK:      true,
 		Device:  s.deviceView(device),
@@ -333,6 +334,7 @@ func (s *Service) ForgetPeerPassword(peerID string) error {
 	s.setPasswordCached(peerID, false)
 	s.clearSession(peerID)
 	s.logInfo("已忘记设备密码：%s", peerID)
+	s.notifyFloatingDevices()
 	return nil
 }
 
@@ -344,6 +346,7 @@ func (s *Service) DisconnectPeer(peerID string) error {
 	}
 	s.clearSession(peerID)
 	s.logInfo("已断开设备连接：%s", peerID)
+	s.notifyFloatingDevices()
 	return nil
 }
 
@@ -471,6 +474,7 @@ func (s *Service) onDiscoveredDevices(devices []discovery.Device) {
 		return
 	}
 	s.app.Event.Emit("peers:changed", s.deviceViews(devices))
+	s.app.Event.Emit("floating:devices", s.ListFloatingDevices())
 }
 
 // onManualPeerLearned 把探测到的设备身份写回 manualPeers，便于重启后直接显示名称。

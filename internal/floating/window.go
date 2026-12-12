@@ -1,0 +1,108 @@
+// Package floating creates and positions the non-activating device drop window.
+package floating
+
+import (
+	"strings"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
+
+const (
+	WindowWidthHorizontal  = 720
+	WindowHeightHorizontal = 184
+	WindowWidthVertical    = 304
+	WindowHeightVertical   = 480
+	EdgeInset              = 18
+)
+
+// NewWindow creates the hidden, transparent window used for drag-and-drop.
+func NewWindow(app *application.App) *application.WebviewWindow {
+	options := application.WebviewWindowOptions{
+		Name:             "floating",
+		Title:            "InnerShare",
+		Width:            WindowWidthHorizontal,
+		Height:           WindowHeightHorizontal,
+		MinWidth:         0,
+		MinHeight:        0,
+		Hidden:           true,
+		Frameless:        true,
+		DisableResize:    true,
+		AlwaysOnTop:      true,
+		BackgroundType:   application.BackgroundTypeTransparent,
+		BackgroundColour: application.NewRGBA(0, 0, 0, 0),
+		URL:              "/floating.html",
+		EnableFileDrop:   true,
+		Mac: application.MacWindow{
+			Backdrop:    application.MacBackdropTransparent,
+			WindowClass: application.MacWindowClassPanel,
+			PanelPreferences: application.MacPanelPreferences{
+				NonActivating: true,
+				FloatingPanel: true,
+			},
+			WindowLevel: application.MacWindowLevelPopUpMenu,
+			CollectionBehavior: application.MacWindowCollectionBehaviorCanJoinAllSpaces |
+				application.MacWindowCollectionBehaviorFullScreenAuxiliary |
+				application.MacWindowCollectionBehaviorStationary |
+				application.MacWindowCollectionBehaviorIgnoresCycle,
+		},
+		Windows: application.WindowsWindow{
+			HiddenOnTaskbar: true,
+			// WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE: do not show in the task
+			// switcher and never activate the app while a file is being dragged.
+			ExStyle: 0x00000080 | 0x08000000,
+		},
+	}
+	return app.Window.NewWithOptions(options)
+}
+
+// Place positions the window on the display under the current pointer and
+// sizes it according to the selected edge/ corner layout.
+func Place(app *application.App, window *application.WebviewWindow, position string) {
+	if app == nil || window == nil {
+		return
+	}
+	screen := screenUnderCursor(app)
+	if screen == nil {
+		screen = app.Screen.GetPrimary()
+	}
+	if screen == nil {
+		window.SetSize(WindowWidthHorizontal, WindowHeightHorizontal)
+		window.Center()
+		return
+	}
+
+	work := screen.WorkArea
+	if work.Width <= 0 || work.Height <= 0 {
+		work = screen.Bounds
+	}
+
+	horizontal := position == "top-center" || position == "bottom-center"
+	width, height := WindowWidthVertical, WindowHeightVertical
+	if horizontal {
+		width, height = WindowWidthHorizontal, WindowHeightHorizontal
+	}
+	width = min(width, max(160, work.Width-2*EdgeInset))
+	height = min(height, max(120, work.Height-2*EdgeInset))
+	window.SetSize(width, height)
+	window.SetScreen(screen)
+
+	x, y := work.X+EdgeInset, work.Y+EdgeInset
+	switch strings.TrimSpace(position) {
+	case "top-center":
+		x = work.X + (work.Width-width)/2
+	case "bottom-center":
+		x = work.X + (work.Width-width)/2
+		y = work.Y + work.Height - height - EdgeInset
+	case "top-right":
+		x = work.X + work.Width - width - EdgeInset
+	case "bottom-left":
+		y = work.Y + work.Height - height - EdgeInset
+	case "bottom-right":
+		x = work.X + work.Width - width - EdgeInset
+		y = work.Y + work.Height - height - EdgeInset
+	case "top-left":
+	default:
+		x = work.X + (work.Width-width)/2
+	}
+	window.SetPosition(x, y)
+}

@@ -28,6 +28,13 @@ const (
 	configFileName = "config.json"
 	dirPermission  = 0o700
 	filePermission = 0o600
+
+	FloatingTopCenter    = "top-center"
+	FloatingBottomCenter = "bottom-center"
+	FloatingTopLeft      = "top-left"
+	FloatingTopRight     = "top-right"
+	FloatingBottomLeft   = "bottom-left"
+	FloatingBottomRight  = "bottom-right"
 )
 
 // Protocol 是某个可选协议的配置。
@@ -64,20 +71,22 @@ type KnownPeer struct {
 // Config 是 config.json 的完整结构。字段顺序与蓝图第二部分第 2 节保持一致。
 // 明文密码永远不会写入这里，只保存 bcrypt 哈希和 WebDAV Digest 所需的 HA1。
 type Config struct {
-	DeviceID        string               `json:"deviceId"`
-	DeviceName      string               `json:"deviceName"`
-	SharePath       string               `json:"sharePath"`
-	ShareEnabled    bool                 `json:"shareEnabled"`
-	Username        string               `json:"username"`
-	PasswordBcrypt  string               `json:"passwordBcrypt"`
-	WebDAVDigestHA1 string               `json:"webdavDigestHA1"`
-	Protocols       Protocols            `json:"protocols"`
-	PeerPort        int                  `json:"peerPort"`
-	KeepAwake       bool                 `json:"keepAwake"`
-	AutoStart       bool                 `json:"autoStart"`
-	DownloadDir     string               `json:"downloadDir"`
-	ManualPeers     []ManualPeer         `json:"manualPeers"`
-	KnownPeers      map[string]KnownPeer `json:"knownPeers"`
+	DeviceID         string               `json:"deviceId"`
+	DeviceName       string               `json:"deviceName"`
+	SharePath        string               `json:"sharePath"`
+	ShareEnabled     bool                 `json:"shareEnabled"`
+	Username         string               `json:"username"`
+	PasswordBcrypt   string               `json:"passwordBcrypt"`
+	WebDAVDigestHA1  string               `json:"webdavDigestHA1"`
+	Protocols        Protocols            `json:"protocols"`
+	PeerPort         int                  `json:"peerPort"`
+	KeepAwake        bool                 `json:"keepAwake"`
+	AutoStart        bool                 `json:"autoStart"`
+	FloatingEnabled  bool                 `json:"floatingEnabled"`
+	FloatingPosition string               `json:"floatingPosition"`
+	DownloadDir      string               `json:"downloadDir"`
+	ManualPeers      []ManualPeer         `json:"manualPeers"`
+	KnownPeers       map[string]KnownPeer `json:"knownPeers"`
 }
 
 // Store 提供并发安全的配置读取、修改与保存。
@@ -106,15 +115,17 @@ func Default() Config {
 	}
 
 	return Config{
-		DeviceID:    uuid.NewString(),
-		DeviceName:  hostname,
-		Username:    "innershare",
-		Protocols:   Protocols{HTTP: Protocol{Port: 45280}, WebDAV: Protocol{Port: 45281}, SFTP: Protocol{Port: 45222}},
-		PeerPort:    45200,
-		KeepAwake:   true,
-		DownloadDir: downloadDir,
-		ManualPeers: []ManualPeer{},
-		KnownPeers:  map[string]KnownPeer{},
+		DeviceID:         uuid.NewString(),
+		DeviceName:       hostname,
+		Username:         "innershare",
+		Protocols:        Protocols{HTTP: Protocol{Port: 45280}, WebDAV: Protocol{Port: 45281}, SFTP: Protocol{Port: 45222}},
+		PeerPort:         45200,
+		KeepAwake:        true,
+		FloatingEnabled:  true,
+		FloatingPosition: "top-center",
+		DownloadDir:      downloadDir,
+		ManualPeers:      []ManualPeer{},
+		KnownPeers:       map[string]KnownPeer{},
 	}
 }
 
@@ -187,6 +198,13 @@ func decode(data []byte) (Config, error) {
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return cfg, err
 	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return cfg, err
+	}
+	if _, exists := fields["floatingEnabled"]; !exists {
+		cfg.FloatingEnabled = true
+	}
 	return cfg, nil
 }
 
@@ -217,11 +235,26 @@ func normalize(cfg *Config) {
 	if strings.TrimSpace(cfg.DownloadDir) == "" {
 		cfg.DownloadDir = defaults.DownloadDir
 	}
+	if strings.TrimSpace(cfg.FloatingPosition) == "" {
+		cfg.FloatingPosition = defaults.FloatingPosition
+	}
+	if !validFloatingPosition(cfg.FloatingPosition) {
+		cfg.FloatingPosition = defaults.FloatingPosition
+	}
 	if cfg.ManualPeers == nil {
 		cfg.ManualPeers = []ManualPeer{}
 	}
 	if cfg.KnownPeers == nil {
 		cfg.KnownPeers = map[string]KnownPeer{}
+	}
+}
+
+func validFloatingPosition(position string) bool {
+	switch position {
+	case FloatingTopCenter, FloatingBottomCenter, FloatingTopLeft, FloatingTopRight, FloatingBottomLeft, FloatingBottomRight:
+		return true
+	default:
+		return false
 	}
 }
 

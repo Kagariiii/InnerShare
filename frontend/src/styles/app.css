@@ -153,6 +153,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .preference-copy small, .log-row small { color: var(--color-text-tertiary); font-size: 11px; }
 .preference-row .switch-ui { margin-right: var(--space-1); }
 .language-select { min-width: 128px; padding: 8px 30px 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 11px; cursor: pointer; }
+.floating-settings-row { display: flex; align-items: flex-end; gap: var(--space-3); padding: 0 0 var(--space-4) 48px; }
+.floating-settings-row .field { min-width: 220px; }
+.floating-settings-row .button:disabled, .floating-settings-row select:disabled { cursor: not-allowed; opacity: .45; }
 .download-field { max-width: 650px; }
 .log-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
 .log-row > div { display: grid; gap: var(--space-1); }

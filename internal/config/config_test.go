@@ -40,6 +40,9 @@ func TestOpenCreatesDefaults(t *testing.T) {
 	if !cfg.KeepAwake {
 		t.Fatal("keepAwake 默认应为 true")
 	}
+	if !cfg.FloatingEnabled || cfg.FloatingPosition != FloatingTopCenter {
+		t.Fatalf("悬浮窗默认设置不正确：enabled=%v position=%q", cfg.FloatingEnabled, cfg.FloatingPosition)
+	}
 	if cfg.ShareEnabled {
 		t.Fatal("shareEnabled 默认应为 false")
 	}
@@ -71,6 +74,39 @@ func TestOpenCreatesDefaults(t *testing.T) {
 	}
 	if strings.Contains(string(data), "password\"") && strings.Contains(string(data), "sharedemo") {
 		t.Fatal("配置中出现了疑似明文密码")
+	}
+}
+
+func TestOpenOldConfigDefaultsFloatingSettings(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	if err := os.WriteFile(path, []byte(`{"deviceId":"old-device","deviceName":"旧设备","username":"innershare"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := Open(dir)
+	if err != nil {
+		t.Fatalf("Open() 旧配置失败：%v", err)
+	}
+	cfg := store.Snapshot()
+	if !cfg.FloatingEnabled {
+		t.Fatal("旧配置缺少 floatingEnabled 时应默认为开启")
+	}
+	if cfg.FloatingPosition != FloatingTopCenter {
+		t.Fatalf("旧配置 floatingPosition = %q, want %q", cfg.FloatingPosition, FloatingTopCenter)
+	}
+
+	if err := store.Update(func(cfg *Config) error {
+		cfg.FloatingEnabled = false
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reopened.Snapshot().FloatingEnabled {
+		t.Fatal("显式保存的关闭状态不应被默认值覆盖")
 	}
 }
 
