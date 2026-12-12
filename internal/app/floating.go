@@ -73,9 +73,10 @@ func (s *Service) ShowFloatingWindow() bool {
 		return false
 	}
 	s.cancelFloatingHide()
-	floating.Place(s.app, s.floatingWindow, s.store.Snapshot().FloatingPosition)
+	devices := s.ListFloatingDevices()
+	floating.Place(s.app, s.floatingWindow, s.store.Snapshot().FloatingPosition, len(devices))
 	if s.app != nil {
-		s.app.Event.Emit("floating:devices", s.ListFloatingDevices())
+		s.app.Event.Emit("floating:devices", devices)
 		s.app.Event.Emit("floating:position", s.store.Snapshot().FloatingPosition)
 		s.app.Event.Emit("floating:preview", false)
 	}
@@ -93,9 +94,10 @@ func (s *Service) ShowFloatingPreview() error {
 		return errors.New("悬浮窗尚未就绪")
 	}
 	s.cancelFloatingHide()
-	floating.Place(s.app, s.floatingWindow, s.store.Snapshot().FloatingPosition)
+	devices := s.ListFloatingDevices()
+	floating.Place(s.app, s.floatingWindow, s.store.Snapshot().FloatingPosition, len(devices))
 	if s.app != nil {
-		s.app.Event.Emit("floating:devices", s.ListFloatingDevices())
+		s.app.Event.Emit("floating:devices", devices)
 		s.app.Event.Emit("floating:position", s.store.Snapshot().FloatingPosition)
 		s.app.Event.Emit("floating:preview", true)
 	}

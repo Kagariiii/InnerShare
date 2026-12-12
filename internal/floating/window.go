@@ -8,11 +8,14 @@ import (
 )
 
 const (
-	WindowWidthHorizontal  = 720
-	WindowHeightHorizontal = 184
-	WindowWidthVertical    = 304
-	WindowHeightVertical   = 480
-	EdgeInset              = 18
+	WindowWidthHorizontal  = 560
+	WindowHeightHorizontal = 110
+	WindowWidthVertical    = 110
+	WindowHeightVertical   = 320
+	EdgeInset              = 14
+	DeviceCardSize         = 84
+	DeviceCardGap          = 6
+	WindowContentInset     = 26
 )
 
 // NewWindow creates the hidden, transparent window used for drag-and-drop.
@@ -57,16 +60,24 @@ func NewWindow(app *application.App) *application.WebviewWindow {
 
 // Place positions the window on the display under the current pointer and
 // sizes it according to the selected edge/ corner layout.
-func Place(app *application.App, window *application.WebviewWindow, position string) {
+func Place(app *application.App, window *application.WebviewWindow, position string, deviceCount int) {
 	if app == nil || window == nil {
 		return
 	}
+	cardCount := max(1, deviceCount)
 	screen := screenUnderCursor(app)
 	if screen == nil {
 		screen = app.Screen.GetPrimary()
 	}
+	horizontal := position == "top-center" || position == "bottom-center"
+	width, height := WindowWidthVertical, WindowHeightHorizontal
+	if horizontal {
+		width = min(WindowWidthHorizontal, cardCount*DeviceCardSize+(cardCount-1)*DeviceCardGap+WindowContentInset)
+	} else {
+		height = min(WindowHeightVertical, cardCount*DeviceCardSize+(cardCount-1)*DeviceCardGap+WindowContentInset)
+	}
 	if screen == nil {
-		window.SetSize(WindowWidthHorizontal, WindowHeightHorizontal)
+		window.SetSize(width, height)
 		window.Center()
 		return
 	}
@@ -76,13 +87,8 @@ func Place(app *application.App, window *application.WebviewWindow, position str
 		work = screen.Bounds
 	}
 
-	horizontal := position == "top-center" || position == "bottom-center"
-	width, height := WindowWidthVertical, WindowHeightVertical
-	if horizontal {
-		width, height = WindowWidthHorizontal, WindowHeightHorizontal
-	}
 	width = min(width, max(160, work.Width-2*EdgeInset))
-	height = min(height, max(120, work.Height-2*EdgeInset))
+	height = min(height, max(110, work.Height-2*EdgeInset))
 	window.SetSize(width, height)
 	window.SetScreen(screen)
 

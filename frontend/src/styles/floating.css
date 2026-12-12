@@ -1,21 +1,21 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent !important; }
 body { color: var(--color-text); font-family: var(--font-ui); }
-#floating-app { box-sizing: border-box; width: 100%; height: 100%; padding: 8px; overflow: hidden; }
-.floating-shell { position: relative; display: flex; box-sizing: border-box; width: 100%; height: 100%; align-items: center; padding: 10px; border: 1px solid var(--color-border); border-radius: 18px; background: color-mix(in srgb, var(--color-surface) 94%, transparent); box-shadow: 0 8px 30px var(--color-shadow); backdrop-filter: blur(18px); }
-.device-list { display: flex; min-width: 0; min-height: 0; gap: 8px; overflow: auto; scrollbar-width: thin; }
-.is-horizontal .device-list { width: 100%; flex-direction: row; }
-.is-horizontal .device-card { flex: 0 0 205px; }
+#floating-app { box-sizing: border-box; width: 100%; height: 100%; padding: 4px; overflow: hidden; }
+.floating-shell { position: relative; display: flex; box-sizing: border-box; width: 100%; height: 100%; align-items: center; padding: 8px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-muted); box-shadow: 0 4px 16px var(--color-shadow); }
+.device-list { display: flex; min-width: 0; min-height: 0; gap: 6px; overflow: auto; scrollbar-width: thin; }
+.is-horizontal .device-list { width: 100%; height: 100%; flex-direction: row; }
+.is-horizontal .device-card { flex: 0 0 84px; }
 .is-vertical { align-items: stretch; }
-.is-vertical .device-list { width: 100%; flex-direction: column; }
-.is-vertical .device-card { flex: 0 0 auto; min-height: 64px; }
-.device-card { display: flex; box-sizing: border-box; min-width: 0; min-height: 78px; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); color: var(--color-text); transition: border-color .12s, background .12s, transform .12s; }
-.device-card.file-drop-target-active { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 24%, transparent); transform: scale(1.015); }
-.device-icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: var(--color-primary-soft); color: var(--color-primary); font-size: 19px; font-weight: 700; }
-.device-copy { display: grid; min-width: 0; gap: 4px; }
+.is-vertical .device-list { width: 100%; height: 100%; flex-direction: column; align-items: center; }
+.is-vertical .device-card { flex: 0 0 84px; }
+.device-card { display: flex; box-sizing: border-box; width: 84px; height: 84px; min-width: 84px; min-height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface); color: var(--color-text); text-align: center; transition: border-color .12s, background .12s, transform .12s; }
+.device-card.file-drop-target-active { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent); transform: scale(1.01); }
+.device-icon { display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border-radius: 8px; background: var(--color-primary-soft); color: var(--color-primary); font-size: 14px; font-weight: 650; }
+.device-copy { display: grid; width: 100%; min-width: 0; gap: 2px; }
 .device-copy strong, .device-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.device-copy strong { font-size: 12px; font-weight: 650; }
-.device-copy small { color: var(--color-text-secondary); font-size: 11px; }
-.empty-state { width: 100%; color: var(--color-text-secondary); font-size: 13px; text-align: center; }
-.floating-status { position: absolute; right: 14px; bottom: 10px; left: 14px; overflow: hidden; color: var(--color-text-secondary); font-size: 11px; text-align: center; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.device-copy strong { font-size: 10px; font-weight: 620; }
+.device-copy small { color: var(--color-text-secondary); font-size: 9px; }
+.empty-state { width: 100%; color: var(--color-text-secondary); font-size: 12px; text-align: center; }
+.floating-status { position: absolute; right: 8px; bottom: 3px; left: 8px; overflow: hidden; color: var(--color-text-secondary); font-size: 10px; text-align: center; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .floating-status.is-success { color: var(--color-success); }
 .floating-status.is-failed { color: var(--color-danger); }
