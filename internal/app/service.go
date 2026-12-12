@@ -63,6 +63,7 @@ type Service struct {
 	mainWindow         *application.WebviewWindow
 	floatingMu         sync.Mutex
 	floatingHideCancel chan struct{}
+	floatingWatch      func(enabled bool)
 
 	// 系统启动项操作，测试时可替换，避免写入真实 LaunchAgents/注册表。
 	autoStartEnabled func() (bool, error)
@@ -373,6 +374,7 @@ func (s *Service) SaveSettings(input SettingsInput) (SettingsView, error) {
 		return SettingsView{}, errors.New("下载位置不可写，请选择其他文件夹")
 	}
 
+	previousFloating := s.store.Snapshot().FloatingEnabled
 	previousAutoStart := s.store.Snapshot().AutoStart
 	if current, enabledErr := s.autoStartEnabled(); enabledErr == nil {
 		previousAutoStart = current
@@ -403,6 +405,9 @@ func (s *Service) SaveSettings(input SettingsInput) (SettingsView, error) {
 	s.applyKeepAwake(s.store.Snapshot())
 	if !input.FloatingEnabled {
 		s.HideFloatingWindow()
+	}
+	if s.floatingWatch != nil && previousFloating != input.FloatingEnabled {
+		s.floatingWatch(input.FloatingEnabled)
 	}
 	if s.app != nil {
 		s.app.Event.Emit("floating:position", input.FloatingPosition)

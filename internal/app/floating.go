@@ -40,6 +40,14 @@ func (s *Service) SetFloatingWindow(window *application.WebviewWindow) {
 	s.floatingWindow = window
 }
 
+// SetFloatingWatch registers the callback that starts or stops drag detection
+// when the floating-window switch changes.
+//
+//wails:ignore
+func (s *Service) SetFloatingWatch(watch func(enabled bool)) {
+	s.floatingWatch = watch
+}
+
 // ListFloatingDevices returns peers that are online and currently accessible
 // with either a saved password or an active authenticated session.
 func (s *Service) ListFloatingDevices() []FloatingDeviceView {

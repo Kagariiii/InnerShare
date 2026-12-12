@@ -28,7 +28,7 @@
 | `internal/app/` | 暴露给前端的 Wails 方法：`service.go` 总入口，`share.go` 共享开关，`peers.go` 远程设备，`transfers.go` 传输，`preview.go` 预览，`floating.go` 悬浮窗与上传转发 |
 | `internal/config` | 配置文件 `config.json` 的读写和默认值，保存时原子写入 |
 | `internal/floating` | 创建无焦点透明悬浮窗，并按鼠标所在屏幕和配置位置定位 |
-| `internal/dragwatch` | 外部文件拖动检测接口；本阶段 darwin/windows/其他平台均为空实现 |
+| `internal/dragwatch` | 外部文件拖动检测接口。darwin：`dragwatch_darwin.go`（cgo）+ `dragwatch_darwin.m`，用 NSEvent 全局/本地鼠标监听 + 拖动剪贴板 changeCount，前台为 Finder 时才报告开始；windows/其他平台仍为空实现。开关由 `main.go` 的 `setDragWatch` 启停 |
 | `internal/auth` | 密码哈希（bcrypt 和 Digest HA1）、`auth.Authenticate` 和失败锁定 |
 | `internal/fsguard` | 共享文件夹内所有文件操作的唯一入口：路径越界保护、文件名规则、`.part` 临时文件 |
 | `internal/peer` | 设备通道（HTTPS，端口 45200）：`server.go` 服务端接口，`client.go` 客户端和证书指纹校验，`tls.go` 自签名证书 |
@@ -70,3 +70,6 @@
 - 浏览器访问 WebDAV 根地址时，会返回一个中文说明页，这是正常行为。
 - 开发环境只有一台 Mac，没有 Windows 实机。涉及 Windows 的改动要提醒用户在 Windows 上手动验证。
 - 根目录的 `com.innershare.app` 是早期遗留文件，不要动。
+- macOS 拖动检测：NSEvent 监听回调在主线程，只能往 channel 里放事件编号，不能做耗时操作；安装和移除监听要用主线程（`dispatch_sync`）。cgo 的 `//export` 函数只能放在 `.go` 文件里，该文件的前言只能声明 C 函数，C 实现放在 `.m` 文件。
+- macOS 拖动检测用的 `dragwatch_darwin.go` 的 `Run` 持有全局互斥锁，开关快速切换时新一套监听会等旧的移除完才安装，不要去掉这把锁。
+- `wails3 build` 报 `build output "bin/innershare" already exists and is not an object file` 时，是 `bin/` 里残留的 universal 产物，删掉 `bin/innershare` 再构建即可。

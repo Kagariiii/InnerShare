@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	appservice "com.innershare.app/internal/app"
@@ -60,8 +61,32 @@ func main() {
 	var window *application.WebviewWindow
 	var tray *application.SystemTray
 	quitting := false
-	dragWatchContext, stopDragWatch := context.WithCancel(context.Background())
-	dragWatchDone := make(chan struct{})
+
+	// 拖动检测只在悬浮窗开关打开时运行；每次启动都会先取消旧的一套，再按需启动。
+	var dragWatchMu sync.Mutex
+	var cancelDragWatch context.CancelFunc
+	setDragWatch := func(enabled bool) {
+		dragWatchMu.Lock()
+		defer dragWatchMu.Unlock()
+		if cancelDragWatch != nil {
+			cancelDragWatch()
+			cancelDragWatch = nil
+		}
+		if !enabled {
+			return
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		cancelDragWatch = cancel
+		supervise.Loop(logger, "外部文件拖动检测", supervise.DefaultRestartDelay, ctx.Done(), func() {
+			err := dragwatch.New().Run(ctx, dragwatch.Callbacks{
+				DragStarted: func() { service.ShowFloatingWindow() },
+				DragEnded:   func() { service.HideFloatingWindowAfter(1500 * time.Millisecond) },
+			})
+			if err != nil && logger != nil {
+				logger.Warnf("外部文件拖动检测停止：%v", err)
+			}
+		})
+	}
 
 	app := application.New(application.Options{
 		Name:        "InnerShare",
@@ -89,8 +114,7 @@ func main() {
 			DisableQuitOnLastWindowClosed: true,
 		},
 		OnShutdown: func() {
-			stopDragWatch()
-			close(dragWatchDone)
+			setDragWatch(false)
 			if tray != nil {
 				tray.Destroy()
 			}
@@ -168,17 +192,8 @@ func main() {
 		}
 	})
 
-	// This step deliberately wires only the dragwatch callbacks; platform
-	// detection remains a no-op until the dedicated macOS/Windows steps.
-	supervise.Loop(logger, "外部文件拖动检测", supervise.DefaultRestartDelay, dragWatchDone, func() {
-		err := dragwatch.New().Run(dragWatchContext, dragwatch.Callbacks{
-			DragStarted: func() { service.ShowFloatingWindow() },
-			DragEnded:   func() { service.HideFloatingWindowAfter(1500 * time.Millisecond) },
-		})
-		if err != nil && logger != nil {
-			logger.Warnf("外部文件拖动检测停止：%v", err)
-		}
-	})
+	service.SetFloatingWatch(setDragWatch)
+	setDragWatch(cfg.FloatingEnabled)
 
 	tray = app.SystemTray.New()
 	if runtime.GOOS == "darwin" {
