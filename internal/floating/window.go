@@ -50,9 +50,11 @@ func NewWindow(app *application.App) *application.WebviewWindow {
 		},
 		Windows: application.WindowsWindow{
 			HiddenOnTaskbar: true,
-			// WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE: do not show in the task
-			// switcher and never activate the app while a file is being dragged.
-			ExStyle: 0x00000080 | 0x08000000,
+			// WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE. Wails replaces the
+			// whole extended style with this value, so TOPMOST must be listed here too;
+			// otherwise AlwaysOnTop is lost on Windows. TOOLWINDOW keeps the window out
+			// of the task switcher, NOACTIVATE avoids taking focus during a drag.
+			ExStyle: 0x00000008 | 0x00000080 | 0x08000000,
 		},
 	}
 	return app.Window.NewWithOptions(options)

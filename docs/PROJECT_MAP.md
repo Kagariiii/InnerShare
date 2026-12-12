@@ -28,7 +28,7 @@
 | `internal/app/` | 暴露给前端的 Wails 方法：`service.go` 总入口，`share.go` 共享开关，`peers.go` 远程设备，`transfers.go` 传输，`preview.go` 预览，`floating.go` 悬浮窗与上传转发 |
 | `internal/config` | 配置文件 `config.json` 的读写和默认值，保存时原子写入 |
 | `internal/floating` | 创建无焦点透明悬浮窗，并按鼠标所在屏幕和配置位置定位 |
-| `internal/dragwatch` | 外部文件拖动检测接口。darwin：`dragwatch_darwin.go`（cgo）+ `dragwatch_darwin.m`，用 NSEvent 全局/本地鼠标监听 + 拖动剪贴板 changeCount，前台为 Finder 时才报告开始；windows/其他平台仍为空实现。开关由 `main.go` 的 `setDragWatch` 启停 |
+| `internal/dragwatch` | 外部文件拖动检测接口。darwin：`dragwatch_darwin.go`（cgo）+ `dragwatch_darwin.m`，用 NSEvent 全局/本地鼠标监听 + 拖动剪贴板 changeCount，前台为 Finder 时才报告开始。windows：`dragwatch_windows.go` 用 WH_MOUSE_LL 低级鼠标钩子（专用线程 LockOSThread + GetMessage），`explorer_windows.go` 判断左键按在资源管理器（CabinetWClass / Progman / WorkerW）客户区且移动超过系统拖动阈值才报告开始，松开报告结束；其他平台为空实现。开关由 `main.go` 的 `setDragWatch` 启停 |
 | `internal/auth` | 密码哈希（bcrypt 和 Digest HA1）、`auth.Authenticate` 和失败锁定 |
 | `internal/fsguard` | 共享文件夹内所有文件操作的唯一入口：路径越界保护、文件名规则、`.part` 临时文件 |
 | `internal/peer` | 设备通道（HTTPS，端口 45200）：`server.go` 服务端接口，`client.go` 客户端和证书指纹校验，`tls.go` 自签名证书 |
@@ -73,4 +73,7 @@
 - macOS 拖动检测：NSEvent 监听回调在主线程，只能往 channel 里放事件编号，不能做耗时操作；安装和移除监听要用主线程（`dispatch_sync`）。cgo 的 `//export` 函数只能放在 `.go` 文件里，该文件的前言只能声明 C 函数，C 实现放在 `.m` 文件。
 - macOS 拖动检测用的 `dragwatch_darwin.go` 的 `Run` 持有全局互斥锁，开关快速切换时新一套监听会等旧的移除完才安装，不要去掉这把锁。
 - 悬浮窗的隐藏完全依赖拖动结束事件（鼠标松开）；松开事件若被拖放会话吞掉，窗口会一直停留。悬浮窗右上角有关闭按钮兜底，不要删掉。
+- Windows 拖动检测：低级鼠标钩子回调必须立即返回，只做坐标比较和非阻塞投递；窗口、进程判断放到 `Run` 的 goroutine；回调必须调用 `CallNextHookEx`。`syscall.NewCallback` 每次都占用全局回调槽，只能在 `sync.Once` 里创建一次。
+- Windows 拖动检测：传给 user32 的指针要用包级变量或 x/sys 的封装函数，不要用栈上变量的地址（`uintptr(unsafe.Pointer(&x))`），栈增长后地址会失效。
+- Wails 的 `Windows.ExStyle` 会整体替换扩展样式，悬浮窗的 `WS_EX_TOPMOST` 必须写在 `floating/window.go` 的 ExStyle 里，否则置顶丢失。
 - `wails3 build` 报 `build output "bin/innershare" already exists and is not an object file` 时，是 `bin/` 里残留的 universal 产物，删掉 `bin/innershare` 再构建即可。
