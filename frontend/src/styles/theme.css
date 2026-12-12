@@ -16,6 +16,7 @@
   --color-on-primary: #ffffff;
   --color-primary-hover: #242424;
   --color-primary-soft: #e6e6e6;
+  --color-switch-knob: #ffffff;
   --color-success: #20a46b;
   --color-success-soft: #e8f7ef;
   --color-warning: #c78012;
@@ -58,20 +59,21 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-bg: #111820;
-    --color-surface: #18222d;
-    --color-surface-muted: #1b2733;
-    --color-surface-hover: #223141;
-    --color-sidebar: #151f29;
-    --color-border: #2a3948;
-    --color-border-strong: #394b5e;
-    --color-text: #e7edf4;
-    --color-text-secondary: #a7b5c4;
-    --color-text-tertiary: #7d8c9c;
+    --color-bg: #000000;
+    --color-surface: #141414;
+    --color-surface-muted: #1e1e1e;
+    --color-surface-hover: #282828;
+    --color-sidebar: #0d0d0d;
+    --color-border: #272727;
+    --color-border-strong: #3d3d3d;
+    --color-text: #f2f2f2;
+    --color-text-secondary: #a8a8a8;
+    --color-text-tertiary: #8f8f8f;
     --color-primary: #e6e6e6;
-    --color-on-primary: #111820;
+    --color-on-primary: #000000;
     --color-primary-hover: #ffffff;
     --color-primary-soft: #343434;
+    --color-switch-knob: #e0e0e0;
     --color-success: #58c994;
     --color-success-soft: #1d3b31;
     --color-warning: #e5b254;
@@ -79,9 +81,9 @@
     --color-danger: #ff7774;
     --color-danger-hover: #ff9692;
     --color-danger-soft: #3b2629;
-    --color-overlay: rgb(0 0 0 / 62%);
-    --color-shadow: rgb(0 0 0 / 25%);
-    --color-code: #202c38;
+    --color-overlay: rgb(0 0 0 / 66%);
+    --color-shadow: rgb(0 0 0 / 32%);
+    --color-code: #171717;
     --color-folder-outline: #e5b254;
     --shadow-dialog: 0 20px 70px rgb(0 0 0 / 55%);
   }

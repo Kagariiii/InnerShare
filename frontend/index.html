@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>InnerShare</title>
     <meta name="color-scheme" content="light dark"/>
+    <style>
+        /* 首屏在外部样式加载前先铺底色，避免深色模式启动时闪白。 */
+        html { background: #f2f3f5; }
+        @media (prefers-color-scheme: dark) { html { background: #000000; } }
+    </style>
 </head>
 <body data-file-drop-target="window">
     <div id="titlebar-drag" data-file-drop-target="window" aria-hidden="true"></div>

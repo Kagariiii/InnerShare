@@ -104,6 +104,20 @@ func main() {
 
 	service.SetApp(app)
 
+	// Windows 原生标题栏跟随系统深浅色。深色模式下标题栏改为纯黑，和窗口背景一致；
+	// 浅色模式用 DWMWA_COLOR_DEFAULT 恢复系统默认配色，保持原样。
+	// 颜色格式为 0x00BBGGRR。
+	darkTitleBar := &application.WindowTheme{
+		TitleBarColour:  windowColour(0x00000000),
+		TitleTextColour: windowColour(0x00F2F2F2),
+		BorderColour:    windowColour(0x00272727),
+	}
+	defaultLightTitleBar := &application.WindowTheme{
+		TitleBarColour:  windowColour(0xFFFFFFFF),
+		TitleTextColour: windowColour(0xFFFFFFFF),
+		BorderColour:    windowColour(0xFFFFFFFF),
+	}
+
 	window = app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:           "main",
 		Title:          "InnerShare",
@@ -116,6 +130,14 @@ func main() {
 		EnableFileDrop: true,
 		Mac: application.MacWindow{
 			TitleBar: application.MacTitleBarHiddenInsetUnified,
+		},
+		Windows: application.WindowsWindow{
+			CustomTheme: application.ThemeSettings{
+				DarkModeActive:    darkTitleBar,
+				DarkModeInactive:  darkTitleBar,
+				LightModeActive:   defaultLightTitleBar,
+				LightModeInactive: defaultLightTitleBar,
+			},
 		},
 	})
 	window.Center()
@@ -243,6 +265,11 @@ func hasHiddenArgument() bool {
 		}
 	}
 	return false
+}
+
+// windowColour 返回 Windows 原生窗口主题颜色指针（0x00BBGGRR）。
+func windowColour(value uint32) *uint32 {
+	return &value
 }
 
 // openConfig 支持用 --config-dir 指定另一份配置目录，便于在一台电脑上
