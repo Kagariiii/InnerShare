@@ -11,7 +11,7 @@ info:
   description: "局域网文件夹共享工具"
   copyright: "© 2026 InnerShare. 保留所有权利。"
   comments: "InnerShare"
-  version: "1.0.0"
+  version: "1.0.1"
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension
   #                               # If not set and Assets.car exists, defaults to "appicon"

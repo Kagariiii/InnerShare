@@ -34,7 +34,7 @@ import (
 )
 
 // Version 是当前应用版本号，与 build/config.yml 保持一致。
-const Version = "1.0.0"
+const Version = "1.0.1"
 
 // keepAwakeController 是阻止睡眠控制器，测试时可替换。
 type keepAwakeController interface {

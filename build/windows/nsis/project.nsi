@@ -15,7 +15,7 @@ Unicode true
 !define INFO_PROJECTNAME    "InnerShare"
 !define INFO_COMPANYNAME    "InnerShare"
 !define INFO_PRODUCTNAME    "InnerShare"
-!define INFO_PRODUCTVERSION "1.0.0"
+!define INFO_PRODUCTVERSION "1.0.1"
 !define INFO_COPYRIGHT      "© 2026 InnerShare. 保留所有权利。"
 !define PRODUCT_EXECUTABLE  "InnerShare.exe"
 !define UNINST_KEY_NAME     "InnerShare"

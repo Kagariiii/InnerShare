@@ -1,3 +1,6 @@
 b2f9b110ac25bf15822a4b3658e480fb756272a193884b40326f103abea0fc89  InnerShare-1.0.0-mac.zip
 d7059cee0c39cb84c03cef413dd8bab4a5b5cd15f070d2e586cbd31ef218f360  InnerShare-1.0.0-Setup.exe
 9e0f3f7d3938df2beec26f4ad974a081dc0c314ae754b364dace7fb1bad515c0  InnerShare-1.0.0-win-portable.zip
+1d6a27de1b47e98f4c69c1b1bbb6c44eb1873ec89efbb3d6aaff394693761913  InnerShare-1.0.1-mac.zip
+3b93cb022459d1d4c0007e0c72c4a5ae5b8d86273c578bb955101586a0cb040c  InnerShare-1.0.1-Setup.exe
+af3c5afe9eb603de30d72c252b86a73176585217524651f1622e243838a78d87  InnerShare-1.0.1-win-portable.zip

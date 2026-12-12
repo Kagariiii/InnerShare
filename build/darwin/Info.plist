@@ -12,11 +12,11 @@
         <key>LSUIElement</key>
             <true/>
         <key>CFBundleVersion</key>
-            <string>1.0.0</string>
+            <string>1.0.1</string>
         <key>CFBundleGetInfoString</key>
             <string>InnerShare 局域网文件夹共享工具</string>
         <key>CFBundleShortVersionString</key>
-            <string>1.0.0</string>
+            <string>1.0.1</string>
         <key>CFBundleIconFile</key>
             <string>icons</string>
         <key>NSLocalNetworkUsageDescription</key>
