@@ -44,7 +44,7 @@
 | `frontend/src/i18n.js` | 首次启动语言检测、语言偏好保存和界面翻译，含悬浮窗词条 |
 | `frontend/src/views/` | `devices.js` 左侧栏，`browser.js` 文件浏览器，`myshare.js` 我的共享，`settings.js` 设置（含悬浮窗选项） |
 | `frontend/src/floating.js`、`frontend/floating.html` | 悬浮窗独立页面：设备卡片、每卡片原生文件拖放接管与上传状态 |
-| `frontend/src/styles/` | `theme.css` 颜色变量（浅色/深色），`app.css` 主界面布局，`floating.css` 悬浮窗布局 |
+| `frontend/src/styles/` | `theme.css` 深浅色、字体、间距及圆角变量，`app.css` 主界面布局及公共组件样式，`floating.css` 悬浮窗布局 |
 | `frontend/vite.config.js` | Vite 多页面构建（主窗口和悬浮窗） |
 | `build/` | 打包配置：`config.yml` 版本号，`darwin/Info.plist`，`windows/` NSIS 安装包 |
 

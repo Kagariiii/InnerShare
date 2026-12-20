@@ -168,7 +168,7 @@ function toast(message, type = "success", action = null) {
   item.append(text);
   if (action?.label) {
     const button = document.createElement("button");
-    button.className = "toast-action";
+    button.className = "button button-compact toast-action";
     button.textContent = action.label;
     button.addEventListener("click", async () => {
       item.remove();
@@ -444,7 +444,7 @@ function showPeerMenu(peer, x, y) {
   closeContextMenu();
   if (!peer) return;
   const menu = document.createElement("div");
-  menu.className = "context-menu";
+  menu.className = "popover context-menu";
   menu.innerHTML = `
     <button data-action="peer-connect" data-id="${escapeHtml(peer.id)}">连接设备</button>
     <button data-action="peer-disconnect" data-id="${escapeHtml(peer.id)}">断开连接</button>
@@ -859,7 +859,7 @@ function showEntryMenu(entry, x, y) {
     syncSelectionUI();
   }
   const menu = document.createElement("div");
-  menu.className = "context-menu";
+  menu.className = "popover context-menu";
   menu.innerHTML = `
     <button data-action="context-preview" ${entry.isDir ? "disabled" : ""}>预览</button>
     <button data-action="context-download">下载</button>

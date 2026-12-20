@@ -39,8 +39,8 @@ function taskProgress(task) {
 
 function taskActions(task) {
   const active = task.status === "running" || task.status === "queued";
-  return `${active ? `<button class="button button-subtle transfer-action" data-action="transfer-cancel" data-id="${escapeHtml(task.id)}">取消</button>` : ""}
-      ${task.status === "failed" || task.status === "canceled" ? `<button class="button button-subtle transfer-action" data-action="transfer-retry" data-id="${escapeHtml(task.id)}">重试</button>` : ""}
+  return `${active ? `<button class="button button-compact transfer-action" data-action="transfer-cancel" data-id="${escapeHtml(task.id)}">取消</button>` : ""}
+      ${task.status === "failed" || task.status === "canceled" ? `<button class="button button-compact transfer-action" data-action="transfer-retry" data-id="${escapeHtml(task.id)}">重试</button>` : ""}
       ${task.status === "completed" ? '<span class="completed-mark">✓</span>' : ""}`;
 }
 
@@ -116,7 +116,7 @@ export function updateTransfersPanel(panel, tasks) {
     const existingClear = actions.querySelector(".transfer-clear");
     const shouldShowClear = !active.length && tasks.length > 0;
     if (shouldShowClear && !existingClear) {
-      actions.insertAdjacentHTML("afterbegin", '<button class="button button-subtle transfer-clear" data-action="transfer-clear">清除记录</button>');
+      actions.insertAdjacentHTML("afterbegin", '<button class="button button-compact transfer-clear" data-action="transfer-clear">清除记录</button>');
     } else if (!shouldShowClear && existingClear) {
       existingClear.remove();
     }
@@ -127,7 +127,7 @@ export function updateTransfersPanel(panel, tasks) {
 export function renderTransfers({ tasks = [], expanded = true, visible = true } = {}) {
   if (!visible) {
     if (!tasks.length) return "";
-    return `<button class="transfer-reopen" data-action="show-transfers">↓ 显示传输面板</button>`;
+    return `<button class="button transfer-reopen" data-action="show-transfers">↓ 显示传输面板</button>`;
   }
   const active = tasks.filter((task) => task.status === "running" || task.status === "queued");
   const running = tasks.filter((task) => task.status === "running");
@@ -142,9 +142,9 @@ export function renderTransfers({ tasks = [], expanded = true, visible = true } 
         <span class="transfer-count">${active.length || tasks.length}</span>
       </button>
       <div class="transfer-actions">
-        ${!active.length && tasks.length ? '<button class="button button-subtle transfer-clear" data-action="transfer-clear">清除记录</button>' : ""}
-        <button class="icon-button transfer-toggle" data-action="toggle-transfer" title="${expanded ? "收起" : "展开"}" aria-label="${expanded ? "收起传输面板" : "展开传输面板"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <button class="icon-button transfer-close" data-action="hide-transfers" title="隐藏面板">×</button>
+        ${!active.length && tasks.length ? '<button class="button button-compact transfer-clear" data-action="transfer-clear">清除记录</button>' : ""}
+        <button class="icon-button icon-button-compact icon-button-plain transfer-toggle" data-action="toggle-transfer" title="${expanded ? "收起" : "展开"}" aria-label="${expanded ? "收起传输面板" : "展开传输面板"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button class="icon-button icon-button-compact icon-button-plain transfer-close" data-action="hide-transfers" title="隐藏面板">×</button>
       </div>
     </header>
     ${expanded ? (tasks.length ? `<div class="transfer-list">${tasks.map(renderTask).join("")}</div>` : '<div class="transfer-empty">还没有传输任务。</div>') : ""}

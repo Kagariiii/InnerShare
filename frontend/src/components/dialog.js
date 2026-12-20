@@ -47,7 +47,7 @@ export class Dialogs {
     if (!this.root) return Promise.resolve(null);
     this.close(null);
     this.root.innerHTML = `<div class="modal-backdrop"><section class="dialog ${wide ? "dialog-wide" : ""}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
-      <button class="dialog-x" data-dialog-action="close" aria-label="关闭">×</button>
+      <button class="icon-button icon-button-compact icon-button-plain dialog-x" data-dialog-action="close" aria-label="关闭">×</button>
       <div class="dialog-heading"><h2>${escapeHtml(title)}</h2></div>
       <div class="dialog-body">${body}</div>
       ${footer ? `<div class="dialog-footer">${footer}</div>` : ""}
@@ -79,7 +79,7 @@ export class Dialogs {
   input(title, message, value = "", placeholder = "") {
     return this.show({
       title,
-      body: `<p class="dialog-message">${escapeHtml(message)}</p><form class="dialog-form"><input class="dialog-input" value="${escapeHtml(value)}" placeholder="${escapeHtml(placeholder)}" maxlength="255" aria-label="${escapeHtml(message)}"></form>`,
+      body: `<p class="dialog-message">${escapeHtml(message)}</p><form class="dialog-form"><input class="input dialog-input" value="${escapeHtml(value)}" placeholder="${escapeHtml(placeholder)}" maxlength="255" aria-label="${escapeHtml(message)}"></form>`,
       footer: `<button class="button" data-dialog-action="cancel">取消</button><button class="button button-primary" data-dialog-action="input-confirm">确定</button>`,
     });
   }
@@ -89,8 +89,8 @@ export class Dialogs {
       title: `连接到「${escapeHtml(peerName)}」`,
       body: `<p class="dialog-message">请输入这台设备的共享账号。</p>
         ${error ? `<p class="dialog-error">${escapeHtml(error)}</p>` : ""}
-        <label class="dialog-field">用户名<input name="username" value="${escapeHtml(username)}" autocomplete="username"></label>
-        <label class="dialog-field">密码<input name="password" type="password" autocomplete="current-password" placeholder="输入访问密码"></label>
+        <label class="dialog-field">用户名<input class="input" name="username" value="${escapeHtml(username)}" autocomplete="username"></label>
+        <label class="dialog-field">密码<input class="input" name="password" type="password" autocomplete="current-password" placeholder="输入访问密码"></label>
         <label class="dialog-check"><input name="remember" type="checkbox" checked><span>记住密码</span></label>`,
       footer: `<button class="button" data-dialog-action="cancel">取消</button><button class="button button-primary" data-dialog-action="connect">连接设备</button>`,
     });

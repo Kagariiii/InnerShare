@@ -265,13 +265,13 @@ export class PreviewDialog {
       ? `<span class="preview-encoding" title="文本编码">${escapeHtml(result.encoding)}</span>`
       : "";
     const fitButton = isImageEntry(entry)
-      ? `<button class="button button-subtle preview-action" data-preview-action="toggle-fit">${this.imageFit ? "实际大小" : "适应窗口"}</button>`
+      ? `<button class="button button-compact preview-action" data-preview-action="toggle-fit">${this.imageFit ? "实际大小" : "适应窗口"}</button>`
       : "";
     const markdownButton = result?.kind === "markdown"
-      ? `<button class="button button-subtle preview-action" data-preview-action="toggle-markdown">${this.markdownView === "rendered" ? "查看源文本" : "查看渲染效果"}</button>`
+      ? `<button class="button button-compact preview-action" data-preview-action="toggle-markdown">${this.markdownView === "rendered" ? "查看源文本" : "查看渲染效果"}</button>`
       : "";
     const navigationButtons = showNavigation
-      ? `<div class="preview-image-nav"><button class="icon-button" data-preview-action="prev-image" title="上一张（←）" aria-label="上一张图片">‹</button><span>${index >= 0 ? index + 1 : 1} / ${images.length}</span><button class="icon-button" data-preview-action="next-image" title="下一张（→）" aria-label="下一张图片">›</button></div>`
+      ? `<div class="preview-image-nav"><button class="icon-button icon-button-compact icon-button-plain" data-preview-action="prev-image" title="上一张（←）" aria-label="上一张图片">‹</button><span>${index >= 0 ? index + 1 : 1} / ${images.length}</span><button class="icon-button icon-button-compact icon-button-plain" data-preview-action="next-image" title="下一张（→）" aria-label="下一张图片">›</button></div>`
       : "";
 
     this.root.innerHTML = `<div class="preview-backdrop">
@@ -290,8 +290,8 @@ export class PreviewDialog {
             ${encoding}
             ${markdownButton}
             ${fitButton}
-            <button class="button button-primary preview-download" data-preview-action="download">下载</button>
-            <button class="dialog-x preview-close" data-preview-action="close" aria-label="关闭预览">×</button>
+            <button class="button button-primary button-compact preview-download" data-preview-action="download">下载</button>
+            <button class="icon-button icon-button-compact icon-button-plain dialog-x preview-close" data-preview-action="close" aria-label="关闭预览">×</button>
           </div>
         </header>
         <div class="preview-body">${loading ? this.loadingMarkup() : ""}</div>

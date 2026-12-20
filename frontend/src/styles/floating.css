@@ -1,5 +1,5 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent !important; }
-body { color: var(--color-text); font-family: var(--font-ui); }
+body { color: var(--color-text); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
 #floating-app { box-sizing: border-box; width: 100%; height: 100%; padding: 4px; overflow: hidden; }
 .floating-shell { position: relative; display: flex; box-sizing: border-box; width: 100%; height: 100%; align-items: center; padding: 8px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-muted); box-shadow: 0 4px 16px var(--color-shadow); }
 .device-list { display: flex; min-width: 0; min-height: 0; gap: 6px; overflow: auto; scrollbar-width: thin; }
@@ -18,6 +18,9 @@ body { color: var(--color-text); font-family: var(--font-ui); }
 .empty-state { width: 100%; color: var(--color-text-secondary); font-size: 12px; text-align: center; }
 .floating-close { position: absolute; top: 2px; right: 2px; z-index: 1; display: grid; box-sizing: border-box; width: 18px; height: 18px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-secondary); font-size: 14px; line-height: 1; cursor: default; }
 .floating-close:hover { background: var(--color-surface); color: var(--color-text); }
+.floating-close:active { background: var(--color-surface-hover); }
+.floating-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.floating-close:disabled { cursor: not-allowed; opacity: .45; }
 .floating-status { position: absolute; right: 8px; bottom: 3px; left: 8px; overflow: hidden; color: var(--color-text-secondary); font-size: 10px; text-align: center; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .floating-status.is-success { color: var(--color-success); }
 .floating-status.is-failed { color: var(--color-danger); }

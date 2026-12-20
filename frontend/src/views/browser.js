@@ -21,10 +21,10 @@ export function renderBrowser({ peer, path, entries = [], selection = [], sortBy
     <header class="browser-header">
       <div class="browser-heading">
         <div><div class="eyebrow">${escapeHtml(peer?.name || "远程设备")}</div><h1>文件</h1></div>
-        <div class="browser-head-actions"><button class="icon-button" data-action="refresh" title="刷新">↻</button><button class="button button-subtle" data-action="show-transfers">传输记录</button></div>
+        <div class="browser-head-actions"><button class="icon-button" data-action="refresh" title="刷新">↻</button><button class="button" data-action="show-transfers">传输记录</button></div>
       </div>
       ${offline ? '<div class="browser-offline" role="alert"><i class="status-dot is-offline"></i> 设备已离线，当前显示的是上次加载的内容。</div>' : ""}
-      <div class="breadcrumbs"><button class="icon-button back-button" data-action="up" title="返回上一级">←</button><div class="crumb-track">${crumbs.join("")}</div></div>
+      <div class="breadcrumbs"><button class="icon-button icon-button-compact" data-action="up" title="返回上一级">←</button><div class="crumb-track">${crumbs.join("")}</div></div>
       <div class="toolbar">
         <button class="button button-primary" data-action="toolbar-upload" ${offline ? "disabled" : ""}>↑ 上传文件</button>
         <button class="button" data-action="toolbar-upload-folder" ${offline ? "disabled" : ""}>上传文件夹</button>
@@ -32,7 +32,7 @@ export function renderBrowser({ peer, path, entries = [], selection = [], sortBy
         <button class="button" data-action="toolbar-mkdir" ${offline ? "disabled" : ""}>＋ 新建文件夹</button>
         <button class="button" data-action="toolbar-download" ${hasSelection && !offline ? "" : "disabled"}>↓ 下载</button>
         <button class="button" data-action="toolbar-rename" ${singleSelection && !offline ? "" : "disabled"}>重命名</button>
-        <button class="button button-danger-quiet" data-action="toolbar-delete" ${hasSelection && !offline ? "" : "disabled"}>删除</button>
+        <button class="button button-danger" data-action="toolbar-delete" ${hasSelection && !offline ? "" : "disabled"}>删除</button>
       </div>
     </header>
     <div class="file-list-wrap" data-file-drop-target="browser">

@@ -1,37 +1,76 @@
 :root {
   color-scheme: light;
-  --font-ui: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 
-  --color-bg: #f2f3f5;
+  --font-size-page-title: 28px;
+  --font-weight-page-title: 680;
+  --line-height-page-title: 1.2;
+  --font-size-section-title: 16px;
+  --font-weight-section-title: 660;
+  --line-height-section-title: 1.3;
+  --font-size-body: 14px;
+  --font-weight-body: 400;
+  --line-height-body: 1.45;
+  --font-size-label: 12px;
+  --font-weight-label: 560;
+  --line-height-label: 1.35;
+  --font-size-supporting: 12px;
+  --font-weight-supporting: 400;
+  --line-height-supporting: 1.45;
+  --font-size-metadata: 11px;
+  --font-weight-metadata: 450;
+  --line-height-metadata: 1.35;
+  --font-size-microcopy: 10px;
+  --font-weight-microcopy: 450;
+  --line-height-microcopy: 1.35;
+
+  --accent: #1987e5;
+  --accent-hover: #1478cf;
+  --accent-pressed: #0f68b8;
+  --accent-soft-light: #e8f3fd;
+  --accent-soft-dark: #07365e;
+  --accent-soft: var(--accent-soft-light);
+  --color-canvas: #ffffff;
   --color-surface: #ffffff;
   --color-surface-muted: #f7f8fa;
-  --color-surface-hover: #eceff2;
-  --color-sidebar: #f7f8fa;
-  --color-border: #e5eaf0;
-  --color-border-strong: #d7dfe8;
-  --color-text: #1d2939;
-  --color-text-secondary: #657386;
+  --color-surface-hover: #f0f3f6;
+  --color-text-primary: #161616;
+  --color-text-secondary: #5f6f82;
   --color-text-tertiary: #8b97a7;
-  --color-primary: #0d0d0d;
-  --color-on-primary: #ffffff;
-  --color-primary-hover: #242424;
-  --color-primary-soft: #e6e6e6;
-  --color-switch-knob: #ffffff;
+  --color-border-subtle: #e8e8e8;
+  --color-border-strong: #dcddde;
   --color-success: #20a46b;
-  --color-success-soft: #e8f7ef;
   --color-warning: #c78012;
-  --color-warning-soft: #fff5df;
   --color-danger: #d84b4b;
+
+  /* Keep existing consumers on the same palette. */
+  --color-bg: var(--color-canvas);
+  --color-border: var(--color-border-subtle);
+  --color-text: var(--color-text-primary);
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-hover);
+  --color-primary-soft: var(--accent-soft);
+  --color-on-primary: #000000;
+
+  --color-sidebar: var(--color-surface-muted);
+  --color-switch-knob: #ffffff;
+  --color-success-soft: #e8f7ef;
+  --color-warning-soft: #fff5df;
   --color-danger-hover: #c33838;
   --color-danger-soft: #fff0ef;
   --color-overlay: rgb(18 30 48 / 38%);
   --color-shadow: rgb(20 37 61 / 10%);
   --color-code: #f0f3f7;
   --color-folder-outline: #a65800;
+  --card-fill: linear-gradient(to bottom, #ffffff, #fbfbfb);
+  --card-stroke: linear-gradient(135deg, #f2f6fa, var(--color-border-subtle), var(--color-border-strong));
+  --menu-fill: rgb(248 248 248 / 65%);
+  --menu-shadow: 0 2px 4px rgb(0 0 0 / 12%), 0 4px 8px rgb(0 0 0 / 8%);
 
   --radius-xs: 6px;
   --radius-sm: 9px;
-  --radius-md: 13px;
+  --radius-md: 12px;
   --radius-lg: 18px;
   --radius-xl: 24px;
   --radius-pill: 999px;
@@ -48,6 +87,11 @@
   --space-12: 48px;
   --space-16: 64px;
 
+  --control-height: 36px;
+  --control-height-compact: 30px;
+  --input-height: 39px;
+  --app-min-width: 800px;
+  --app-min-height: 520px;
   --sidebar-width: 260px;
   --content-max: 1120px;
   --titlebar-inset: 38px;
@@ -59,32 +103,33 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-bg: #000000;
+    --accent-soft: var(--accent-soft-dark);
+    --color-canvas: #000000;
     --color-surface: #141414;
     --color-surface-muted: #1e1e1e;
     --color-surface-hover: #282828;
-    --color-sidebar: #0d0d0d;
-    --color-border: #272727;
-    --color-border-strong: #3d3d3d;
-    --color-text: #f2f2f2;
-    --color-text-secondary: #a8a8a8;
+    --color-text-primary: #f2f2f2;
+    --color-text-secondary: #b4b4b4;
     --color-text-tertiary: #8f8f8f;
-    --color-primary: #e6e6e6;
-    --color-on-primary: #000000;
-    --color-primary-hover: #ffffff;
-    --color-primary-soft: #343434;
-    --color-switch-knob: #e0e0e0;
-    --color-success: #58c994;
-    --color-success-soft: #1d3b31;
+    --color-border-subtle: #383838;
+    --color-border-strong: #4a4a4a;
+    --color-success: #20b87a;
     --color-warning: #e5b254;
-    --color-warning-soft: #3c3323;
     --color-danger: #ff7774;
+
+    --color-sidebar: #0d0d0d;
+    --color-switch-knob: #e0e0e0;
+    --color-success-soft: #1d3b31;
+    --color-warning-soft: #3c3323;
     --color-danger-hover: #ff9692;
     --color-danger-soft: #3b2629;
     --color-overlay: rgb(0 0 0 / 66%);
     --color-shadow: rgb(0 0 0 / 32%);
     --color-code: #171717;
     --color-folder-outline: #e5b254;
+    --card-fill: linear-gradient(to bottom, #1c1c1c, #131313);
+    --card-stroke: linear-gradient(135deg, #002f5d, var(--color-border-subtle), #2b2b2b);
+    --menu-fill: rgb(38 38 38 / 65%);
     --shadow-dialog: 0 20px 70px rgb(0 0 0 / 55%);
   }
 }
