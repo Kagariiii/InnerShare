@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 import wails from "@wailsio/runtime/plugins/vite";
 import { fileURLToPath } from "node:url";
 
@@ -18,6 +18,7 @@ export default defineConfig({
     host: "127.0.0.1",
     port: Number(process.env.WAILS_VITE_PORT) || 9245,
     strictPort: true,
+    fs: { allow: [searchForWorkspaceRoot(page("./")), page("../assets/icon/icon.svg")] },
   },
   plugins: [wails("./bindings")],
 });

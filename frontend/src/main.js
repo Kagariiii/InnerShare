@@ -1,5 +1,6 @@
 import "./styles/theme.css";
 import "./styles/app.css";
+import brandIcon from "../../assets/icon/icon.svg";
 import * as api from "./api.js";
 import { renderDevices } from "./views/devices.js";
 import { renderBrowser } from "./views/browser.js";
@@ -44,6 +45,7 @@ const state = {
   config: null,
   settings: null,
   peers: [],
+  localAddress: "",
   activePeer: null,
   currentPath: "/",
   entries: [],
@@ -67,14 +69,14 @@ function render({ preserveScroll = false } = {}) {
   const fileScrollTop = preserveScroll ? app.querySelector(".file-list-wrap")?.scrollTop ?? 0 : 0;
   const entries = state.entries;
   app.innerHTML = `
-    <div class="app-shell" data-file-drop-target="app">
+    <div class="app-shell${state.page === "myshare" ? " is-myshare" : ""}" data-file-drop-target="app">
       <aside class="sidebar">
-        <div class="brand">${icons.brand}<span>InnerShare</span></div>
-        ${renderDevices({ peers: state.peers, shareEnabled: state.shareEnabled, activePeer: state.activePeer, page: state.page })}
-        <div class="sidebar-footer">
+        <div class="brand">${state.page === "myshare" ? `<img src="${brandIcon}" alt="">` : icons.brand}<span>InnerShare</span></div>
+        ${renderDevices({ peers: state.peers, shareEnabled: state.shareEnabled, localAddress: state.localAddress, activePeer: state.activePeer, page: state.page })}
+        ${state.page === "myshare" ? "" : `<div class="sidebar-footer">
           <div class="sidebar-footnote"><span class="status-dot is-online"></span> 局域网设备自动发现</div>
           <div class="sidebar-version">版本 ${state.settings?.version || "0.1.0"}</div>
-        </div>
+        </div>`}
       </aside>
       <main class="main-area">
         <div class="main-content">
@@ -140,6 +142,7 @@ function renderSidebar() {
   nav.outerHTML = renderDevices({
     peers: state.peers,
     shareEnabled: state.shareEnabled,
+    localAddress: state.localAddress,
     activePeer: state.activePeer,
     page: state.page,
   });
@@ -215,9 +218,9 @@ function shareSettingsPayload(form) {
     username: String(data.get("username") || "").trim(),
     password: String(data.get("password") || ""),
     peerPort: Number(data.get("peerPort")),
-    http: { enabled: Boolean(form.elements.httpEnabled?.checked), port: Number(data.get("httpPort")) },
-    webdav: { enabled: Boolean(form.elements.webdavEnabled?.checked), port: Number(data.get("webdavPort")) },
-    sftp: { enabled: Boolean(form.elements.sftpEnabled?.checked), port: Number(data.get("sftpPort")) },
+    http: { enabled: Boolean(form.elements.httpEnabled?.checked), port: Number(form.elements.httpPort?.value || 0) },
+    webdav: { enabled: Boolean(form.elements.webdavEnabled?.checked), port: Number(form.elements.webdavPort?.value || 0) },
+    sftp: { enabled: Boolean(form.elements.sftpEnabled?.checked), port: Number(form.elements.sftpPort?.value || 0) },
   };
 }
 
@@ -1061,6 +1064,14 @@ app.addEventListener("click", async (event) => {
     if (input) { input.type = input.type === "password" ? "text" : "password"; target.textContent = input.type === "password" ? "显示" : "隐藏"; }
     return;
   }
+  if (action === "step-protocol-port") {
+    const input = target.closest(".protocol-stepper")?.querySelector("input");
+    if (input && !input.matches(":disabled")) {
+      if (target.dataset.step === "-1") input.stepDown();
+      else input.stepUp();
+    }
+    return;
+  }
   if (action === "save-share") {
     const form = document.querySelector("#share-form");
     if (!form) return;
@@ -1127,6 +1138,11 @@ app.addEventListener("click", async (event) => {
 });
 
 app.addEventListener("change", (event) => {
+  if (event.target?.dataset.action === "toggle-protocol") {
+    const port = event.target.closest(".protocol-option")?.querySelector(".protocol-port");
+    if (port) port.disabled = !event.target.checked;
+    return;
+  }
   if (event.target?.name !== "floatingEnabled") return;
   const enabled = Boolean(event.target.checked);
   const position = document.querySelector('#settings-form [name="floatingPosition"]');
@@ -1199,6 +1215,10 @@ try {
   toast(`读取设置失败：${api.errorMessage(error)}`, "error");
 }
 render();
+void api.getLocalAddresses().then(([address]) => {
+  state.localAddress = address || "";
+  if (state.page === "myshare") renderSidebar();
+}).catch(() => {});
 if (state.config?.warning) {
   showMessage("配置文件已重置", state.config.warning);
 }
