@@ -381,13 +381,16 @@ func TestNilAndMissingPaths(t *testing.T) {
 }
 
 func TestIsIgnoredName(t *testing.T) {
-	ignored := []string{".DS_Store", ".ds_store", ".DS_STORE", ".Ds_StOrE"}
+	ignored := []string{
+		".DS_Store", ".ds_store", ".DS_STORE", ".Ds_StOrE",
+		"._", "._foo", "._DS_Store", "._foo.txt", "._.DS_Store",
+	}
 	for _, name := range ignored {
 		if !IsIgnoredName(name) {
 			t.Fatalf("IsIgnoredName(%q) = false, want true", name)
 		}
 	}
-	allowed := []string{"", ".DS_Store ", " .DS_Store", ".DS_Store.bak", "DS_Store", "._DS_Store", "._foo", "foo.DS_Store", ".DS_Store2", "DS_Store.txt", "\u200b.DS_Store"}
+	allowed := []string{"", ".DS_Store ", " .DS_Store", ".DS_Store.bak", "DS_Store", "foo.DS_Store", ".DS_Store2", "DS_Store.txt", "\u200b.DS_Store", ".hidden", "_.foo", "a._foo", "foo._bar"}
 	for _, name := range allowed {
 		if IsIgnoredName(name) {
 			t.Fatalf("IsIgnoredName(%q) = true, want false", name)

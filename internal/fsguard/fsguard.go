@@ -826,10 +826,10 @@ func isPartFile(name string) bool {
 	return strings.HasSuffix(strings.ToLower(name), partSuffix)
 }
 
-// IsIgnoredName 判断文件名是否为客户端设置要求忽略的 .DS_Store。
-// 只按完整文件名匹配且不区分大小写（兼容 Windows 文件系统）。
+// IsIgnoredName 判断文件名是否为客户端设置要求忽略的 macOS 隐藏文件：
+// .DS_Store（完整名称匹配，不区分大小写）或以 ._ 开头的文件。
 func IsIgnoredName(name string) bool {
-	return strings.EqualFold(name, ".DS_Store")
+	return strings.EqualFold(name, ".DS_Store") || strings.HasPrefix(name, "._")
 }
 
 // within 判断 child 是否位于 root 内（root 本身算位于其内）。

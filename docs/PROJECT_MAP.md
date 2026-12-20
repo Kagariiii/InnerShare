@@ -30,7 +30,7 @@
 | `internal/floating` | 创建无焦点透明悬浮窗，并按鼠标所在屏幕和配置位置定位 |
 | `internal/dragwatch` | 外部文件拖动检测接口。darwin：`dragwatch_darwin.go`（cgo）+ `dragwatch_darwin.m`，用 NSEvent 全局/本地鼠标监听 + 拖动剪贴板 changeCount，前台为 Finder 时才报告开始。windows：`dragwatch_windows.go` 用 WH_MOUSE_LL 低级鼠标钩子（专用线程 LockOSThread + GetMessage），`explorer_windows.go` 判断左键按在资源管理器（CabinetWClass / Progman / WorkerW）客户区且移动超过系统拖动阈值才报告开始，松开报告结束；其他平台为空实现。开关由 `main.go` 的 `setDragWatch` 启停 |
 | `internal/auth` | 密码哈希（bcrypt 和 Digest HA1）、`auth.Authenticate` 和失败锁定 |
-| `internal/fsguard` | 共享文件夹内所有文件操作的唯一入口：路径越界保护、文件名规则（含忽略 `.DS_Store` 的判断）、`.part` 临时文件 |
+| `internal/fsguard` | 共享文件夹内所有文件操作的唯一入口：路径越界保护、文件名规则（含忽略 `.DS_Store` 和 `._` 文件的判断）、`.part` 临时文件 |
 | `internal/peer` | 设备通道（HTTPS，端口 45200）：`server.go` 服务端接口，`client.go` 客户端和证书指纹校验，`tls.go` 自签名证书 |
 | `internal/discovery` | mDNS（`_innershare._tcp`）广播与搜索，在线状态以每 30 秒探测 `/api/info` 为主 |
 | `internal/transfer` | 传输队列：最多 3 个并发，支持进度、取消、断点续传 |
@@ -77,4 +77,4 @@
 - Windows 拖动检测：传给 user32 的指针要用包级变量或 x/sys 的封装函数，不要用栈上变量的地址（`uintptr(unsafe.Pointer(&x))`），栈增长后地址会失效。
 - Wails 的 `Windows.ExStyle` 会整体替换扩展样式，悬浮窗的 `WS_EX_TOPMOST` 必须写在 `floating/window.go` 的 ExStyle 里，否则置顶丢失。
 - `wails3 build` 报 `build output "bin/innershare" already exists and is not an object file` 时，是 `bin/` 里残留的 universal 产物，删掉 `bin/innershare` 再构建即可。
-- 忽略 `.DS_Store` 只在客户端过滤，删除文件夹时仍要删除其中的 `.DS_Store`。
+- 忽略 `.DS_Store` 和 `._` 开头的文件只在客户端过滤，删除文件夹时仍要删除其中的这些文件。

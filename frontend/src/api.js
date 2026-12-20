@@ -27,9 +27,12 @@ const demoFiles = {
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
-// 判断文件名是否应被“忽略 .DS_Store”设置过滤：仅完整匹配 .DS_Store，不区分大小写。
+// 判断文件名是否应被“忽略 .DS_Store 和 ._ 文件”设置过滤：
+// .DS_Store 完整匹配（不区分大小写），或以 ._ 开头。
 export function isIgnoredName(name, ignoreDSStore = true) {
-  return Boolean(ignoreDSStore) && String(name ?? "").toLowerCase() === ".ds_store";
+  if (!ignoreDSStore) return false;
+  const value = String(name ?? "");
+  return value.toLowerCase() === ".ds_store" || value.startsWith("._");
 }
 
 // Wails 原生宿主会注入 window._wails.flags；浏览器里直接打开 Vite 预览时没有它。
