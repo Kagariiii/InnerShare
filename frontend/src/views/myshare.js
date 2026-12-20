@@ -35,13 +35,17 @@ export function renderMyShare({ shareEnabled, config }) {
       <section class="settings-card">
         <h2 class="share-card-title">基本信息</h2>
         <div class="form-grid">
-          <label class="field"><span>设备名称</span><input class="input" name="deviceName" value="${escapeHtml(config?.deviceName || "")}" maxlength="40"></label>
-          <div class="field"><label for="share-path">共享文件夹</label><div class="input inline-field"><input id="share-path" name="sharePath" value="${escapeHtml(config?.sharePath || "")}" readonly><button type="button" class="inline-field-action" data-action="choose-share-folder">变更共享文件夹</button></div></div>
-          <label class="field"><span>用户名</span><input class="input" name="username" value="${escapeHtml(config?.username || "")}" autocomplete="username" maxlength="64"></label>
-          <div class="field"><label for="share-password">密码</label><div class="input inline-field"><input id="share-password" name="password" type="password" value="" autocomplete="new-password" placeholder="${hasPassword ? "已设置，留空保持不变" : ""}"><button type="button" class="inline-field-action" data-action="toggle-password">显示</button></div></div>
+          <div class="form-column">
+            <label class="field"><span>设备名称</span><input class="input" name="deviceName" value="${escapeHtml(config?.deviceName || "")}" maxlength="40"></label>
+            <label class="field"><span>用户名</span><input class="input" name="username" value="${escapeHtml(config?.username || "")}" autocomplete="username" maxlength="64"></label>
+          </div>
+          <div class="form-column">
+            <div class="field"><label for="share-path">共享文件夹</label><div class="input inline-field"><input id="share-path" name="sharePath" value="${escapeHtml(config?.sharePath || "")}" readonly><button type="button" class="inline-field-action" data-action="choose-share-folder">变更共享文件夹</button></div></div>
+            <div class="field"><label for="share-password">密码</label><div class="input inline-field"><input id="share-password" name="password" type="password" value="" autocomplete="new-password" placeholder="${hasPassword ? "已设置，留空保持不变" : ""}"><button type="button" class="inline-field-action" data-action="toggle-password">显示</button></div></div>
+          </div>
         </div>
       </section>
-      <section class="card protocol-section">
+      <section class="settings-card protocol-section">
         <h2 class="share-card-title">共享协议</h2>
         <div class="protocol-grid">${protocolMeta.map(({ id, name }) => {
           const protocol = protocols[id];
@@ -50,7 +54,7 @@ export function renderMyShare({ shareEnabled, config }) {
               <span id="${id}-label">${name}</span><input class="switch-input" type="checkbox" role="switch" name="${id}Enabled" data-action="toggle-protocol" ${protocol?.enabled ? "checked" : ""}><span class="switch-ui"></span>
             </label>
             <fieldset class="protocol-port" ${protocol?.enabled ? "" : "disabled"}>
-              <label for="${id}-port">端口:</label>
+              <label for="${id}-port">端口：</label>
               <div class="input protocol-stepper">
                 <input id="${id}-port" name="${id}Port" type="number" min="1024" max="65535" value="${Number(protocol?.port) || ""}">
                 <button type="button" data-action="step-protocol-port" data-step="-1" aria-label="减小端口号">−</button>

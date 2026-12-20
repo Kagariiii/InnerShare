@@ -32,6 +32,7 @@ const translations = {
     "密码": "Password",
     "端口": "Port",
     "端口:": "Port:",
+    "端口：": "Port:",
     "减小端口号": "Decrease port number",
     "增大端口号": "Increase port number",
     "连接到「": "Connect to “",
