@@ -144,7 +144,7 @@ export function renderTransfers({ tasks = [], expanded = true, visible = true } 
       <div class="transfer-actions">
         ${!active.length && tasks.length ? '<button class="button button-compact transfer-clear" data-action="transfer-clear">清除记录</button>' : ""}
         <button class="icon-button icon-button-compact icon-button-plain transfer-toggle" data-action="toggle-transfer" title="${expanded ? "收起" : "展开"}" aria-label="${expanded ? "收起传输面板" : "展开传输面板"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <button class="icon-button icon-button-compact icon-button-plain transfer-close" data-action="hide-transfers" title="隐藏面板">×</button>
+        <button class="icon-button icon-button-compact icon-button-plain transfer-close" data-action="hide-transfers" title="隐藏面板" aria-label="隐藏面板">×</button>
       </div>
     </header>
     ${expanded ? (tasks.length ? `<div class="transfer-list">${tasks.map(renderTask).join("")}</div>` : '<div class="transfer-empty">还没有传输任务。</div>') : ""}

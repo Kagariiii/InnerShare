@@ -37,6 +37,12 @@ export class Dialogs {
       const input = root.querySelector(".dialog-input");
       this.close(input?.value?.trim() || null);
     });
+    root.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !this.isOpen()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.close(null);
+    });
   }
 
   isOpen() {
@@ -46,16 +52,21 @@ export class Dialogs {
   show({ title, body, footer = "", danger = false, wide = false }) {
     if (!this.root) return Promise.resolve(null);
     this.close(null);
-    this.root.innerHTML = `<div class="modal-backdrop"><section class="dialog ${wide ? "dialog-wide" : ""}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
-      <button class="icon-button icon-button-compact icon-button-plain dialog-x" data-dialog-action="close" aria-label="关闭">×</button>
+    this.root.innerHTML = `<div class="modal-backdrop"><section class="dialog ${wide ? "dialog-wide" : ""}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}" tabindex="-1">
+      <button class="icon-button icon-button-compact icon-button-plain dialog-x" data-dialog-action="close" aria-label="关闭" title="关闭">×</button>
       <div class="dialog-heading"><h2>${escapeHtml(title)}</h2></div>
       <div class="dialog-body">${body}</div>
       ${footer ? `<div class="dialog-footer">${footer}</div>` : ""}
     </section></div>`;
+    const dialog = this.root.querySelector(".dialog");
     const textInput = this.root.querySelector(".dialog-input");
     const firstInput = textInput || this.root.querySelector("input:not([type=checkbox])");
-    firstInput?.focus();
-    textInput?.select?.();
+    if (firstInput) {
+      firstInput.focus();
+      textInput?.select?.();
+    } else {
+      dialog?.focus();
+    }
     return new Promise((resolve) => { this.resolve = resolve; });
   }
 

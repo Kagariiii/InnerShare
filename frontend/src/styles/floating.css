@@ -1,23 +1,23 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent !important; }
-body { color: var(--color-text); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+body { color: var(--color-text-primary); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
 #floating-app { box-sizing: border-box; width: 100%; height: 100%; padding: 4px; overflow: hidden; }
-.floating-shell { position: relative; display: flex; box-sizing: border-box; width: 100%; height: 100%; align-items: center; padding: 8px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-muted); box-shadow: 0 4px 16px var(--color-shadow); }
+.floating-shell { position: relative; display: flex; box-sizing: border-box; width: 100%; height: 100%; align-items: center; padding: 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-surface-muted); box-shadow: 0 4px 16px var(--color-shadow); }
 .device-list { display: flex; min-width: 0; min-height: 0; gap: 6px; overflow: auto; scrollbar-width: thin; }
 .is-horizontal .device-list { width: 100%; height: 100%; flex-direction: row; }
 .is-horizontal .device-card { flex: 0 0 84px; }
 .is-vertical { align-items: stretch; }
 .is-vertical .device-list { width: 100%; height: 100%; flex-direction: column; align-items: center; }
 .is-vertical .device-card { flex: 0 0 84px; }
-.device-card { display: flex; box-sizing: border-box; width: 84px; height: 84px; min-width: 84px; min-height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface); color: var(--color-text); text-align: center; transition: border-color .12s, background .12s, transform .12s; }
-.device-card.file-drop-target-active { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent); transform: scale(1.01); }
-.device-icon { display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border-radius: 8px; background: var(--color-primary-soft); color: var(--color-primary); font-size: 14px; font-weight: 650; }
+.device-card { display: flex; box-sizing: border-box; width: 84px; height: 84px; min-width: 84px; min-height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; border: .7px solid transparent; border-radius: var(--radius-lg); background: var(--card-fill) padding-box, var(--card-stroke) border-box; color: var(--color-text-primary); text-align: center; transition: border-color .12s, background .12s, transform .12s; }
+.device-card.file-drop-target-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); transform: scale(1.01); }
+.device-icon { display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 650; }
 .device-copy { display: grid; width: 100%; min-width: 0; gap: 2px; }
 .device-copy strong, .device-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .device-copy strong { font-size: 10px; font-weight: 620; }
 .device-copy small { color: var(--color-text-secondary); font-size: 9px; }
 .empty-state { width: 100%; color: var(--color-text-secondary); font-size: 12px; text-align: center; }
 .floating-close { position: absolute; top: 2px; right: 2px; z-index: 1; display: grid; box-sizing: border-box; width: 18px; height: 18px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-secondary); font-size: 14px; line-height: 1; cursor: default; }
-.floating-close:hover { background: var(--color-surface); color: var(--color-text); }
+.floating-close:hover { background: var(--color-surface-hover); color: var(--color-text-primary); }
 .floating-close:active { background: var(--color-surface-hover); }
 .floating-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .floating-close:disabled { cursor: not-allowed; opacity: .45; }

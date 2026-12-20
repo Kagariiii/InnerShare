@@ -291,7 +291,7 @@ export class PreviewDialog {
             ${markdownButton}
             ${fitButton}
             <button class="button button-primary button-compact preview-download" data-preview-action="download">下载</button>
-            <button class="icon-button icon-button-compact icon-button-plain dialog-x preview-close" data-preview-action="close" aria-label="关闭预览">×</button>
+            <button class="icon-button icon-button-compact icon-button-plain dialog-x preview-close" data-preview-action="close" aria-label="关闭预览" title="关闭预览">×</button>
           </div>
         </header>
         <div class="preview-body">${loading ? this.loadingMarkup() : ""}</div>
@@ -308,7 +308,7 @@ export class PreviewDialog {
     if (!body || !this.result) return;
     const result = this.result;
     if (result.tooLarge) {
-      body.innerHTML = this.stateMarkup("!", "无法预览", result.message || "文件过大，请下载后查看");
+      body.innerHTML = this.stateMarkup("!", "无法预览", result.message || "文件过大，请下载后查看", "warning");
       return;
     }
     if (result.kind === "unsupported") {
@@ -354,7 +354,7 @@ export class PreviewDialog {
       body.innerHTML = `<div class="preview-image-stage ${this.imageFit ? "is-fit" : "is-actual"}"><img class="preview-image-element" src="${this.objectURL}" alt="${escapeHtml(result.name || this.entry?.name || "图片")}" draggable="false"></div>`;
     } catch (error) {
       if (this.result !== result || !body.isConnected) return;
-      body.innerHTML = this.stateMarkup("!", "预览失败", error?.message || "无法解码 HEIC 图片");
+      body.innerHTML = this.stateMarkup("!", "预览失败", error?.message || "无法解码 HEIC 图片", "error");
     }
   }
 
@@ -368,8 +368,8 @@ export class PreviewDialog {
     return `<div class="preview-text-scroll"><pre class="preview-text-content">${escapeHtml(text || "")}</pre></div>`;
   }
 
-  stateMarkup(icon, title, message) {
-    return `<div class="preview-state">
+  stateMarkup(icon, title, message, tone = "") {
+    return `<div class="preview-state ${tone ? `is-${tone}` : ""}">
       <span class="preview-state-icon">${icon}</span>
       <strong>${escapeHtml(title)}</strong>
       <p>${escapeHtml(message)}</p>
@@ -380,7 +380,7 @@ export class PreviewDialog {
   renderError(message) {
     const body = this.root.querySelector(".preview-body");
     if (!body) return;
-    body.innerHTML = this.stateMarkup("!", "预览失败", message || "无法读取该文件");
+    body.innerHTML = this.stateMarkup("!", "预览失败", message || "无法读取该文件", "error");
   }
 
   navigateImage(delta) {

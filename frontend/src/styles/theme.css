@@ -51,7 +51,7 @@
   --color-primary: var(--accent);
   --color-primary-hover: var(--accent-hover);
   --color-primary-soft: var(--accent-soft);
-  --color-on-primary: #000000;
+  --color-on-primary: #ffffff;
 
   --color-sidebar: var(--color-surface-muted);
   --app-fill: linear-gradient(to bottom, #ffffff 0%, #ffffff 46%, #f4f9ff 70%, #e7f3ff 88%, #dfeffe 100%);

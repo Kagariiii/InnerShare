@@ -564,10 +564,12 @@ function showPeerMenu(peer, x, y) {
   if (!peer) return;
   const menu = document.createElement("div");
   menu.className = "popover context-menu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", "更多操作");
   menu.innerHTML = `
-    <button data-action="peer-connect" data-id="${escapeHtml(peer.id)}">连接设备</button>
-    <button data-action="peer-disconnect" data-id="${escapeHtml(peer.id)}">断开连接</button>
-    ${peer.manual ? '<div class="context-divider"></div><button class="danger-text" data-action="peer-remove" data-id="' + escapeHtml(peer.id) + '">移除设备</button>' : ""}`;
+    <button role="menuitem" data-action="peer-connect" data-id="${escapeHtml(peer.id)}">连接设备</button>
+    <button role="menuitem" data-action="peer-disconnect" data-id="${escapeHtml(peer.id)}">断开连接</button>
+    ${peer.manual ? '<div class="context-divider" role="separator"></div><button role="menuitem" class="danger-text" data-action="peer-remove" data-id="' + escapeHtml(peer.id) + '">移除设备</button>' : ""}`;
   app.append(menu);
   const left = Math.min(Math.max(x, 8), window.innerWidth - 190);
   const top = Math.min(Math.max(y, 8), window.innerHeight - (peer.manual ? 150 : 96));
@@ -979,14 +981,16 @@ function showEntryMenu(entry, x, y) {
   }
   const menu = document.createElement("div");
   menu.className = "popover context-menu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", "更多操作");
   menu.innerHTML = `
-    <button data-action="context-preview" ${entry.isDir ? "disabled" : ""}>预览</button>
-    <button data-action="context-download">下载</button>
-    <button data-action="context-rename" ${state.selection.length === 1 ? "" : "disabled"}>重命名</button>
-    <div class="context-divider"></div>
-    <button class="danger-text" data-action="context-delete">删除</button>
-    <div class="context-divider"></div>
-    <button data-action="context-refresh">刷新</button>`;
+    <button role="menuitem" data-action="context-preview" ${entry.isDir ? "disabled" : ""}>预览</button>
+    <button role="menuitem" data-action="context-download">下载</button>
+    <button role="menuitem" data-action="context-rename" ${state.selection.length === 1 ? "" : "disabled"}>重命名</button>
+    <div class="context-divider" role="separator"></div>
+    <button role="menuitem" class="danger-text" data-action="context-delete">删除</button>
+    <div class="context-divider" role="separator"></div>
+    <button role="menuitem" data-action="context-refresh">刷新</button>`;
   app.append(menu);
   const left = Math.min(Math.max(x, 8), window.innerWidth - 190);
   const top = Math.min(Math.max(y, 8), window.innerHeight - 190);
