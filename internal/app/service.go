@@ -192,6 +192,7 @@ type SettingsView struct {
 	KeepAwake        bool   `json:"keepAwake"`
 	FloatingEnabled  bool   `json:"floatingEnabled"`
 	FloatingPosition string `json:"floatingPosition"`
+	IgnoreDSStore    bool   `json:"ignoreDSStore"`
 	DownloadDir      string `json:"downloadDir"`
 	LogDir           string `json:"logDir"`
 	Version          string `json:"version"`
@@ -205,6 +206,7 @@ type SettingsInput struct {
 	KeepAwake        bool   `json:"keepAwake"`
 	FloatingEnabled  bool   `json:"floatingEnabled"`
 	FloatingPosition string `json:"floatingPosition"`
+	IgnoreDSStore    bool   `json:"ignoreDSStore"`
 	DownloadDir      string `json:"downloadDir"`
 }
 
@@ -335,6 +337,7 @@ func (s *Service) GetSettings() SettingsView {
 		KeepAwake:        cfg.KeepAwake,
 		FloatingEnabled:  cfg.FloatingEnabled,
 		FloatingPosition: cfg.FloatingPosition,
+		IgnoreDSStore:    cfg.IgnoreDSStore,
 		DownloadDir:      cfg.DownloadDir,
 		LogDir:           filepath.Join(s.store.Dir(), "logs"),
 		Version:          Version,
@@ -396,6 +399,7 @@ func (s *Service) SaveSettings(input SettingsInput) (SettingsView, error) {
 		cfg.KeepAwake = input.KeepAwake
 		cfg.FloatingEnabled = input.FloatingEnabled
 		cfg.FloatingPosition = input.FloatingPosition
+		cfg.IgnoreDSStore = input.IgnoreDSStore
 		cfg.DownloadDir = abs
 		return nil
 	})

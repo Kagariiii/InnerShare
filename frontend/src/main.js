@@ -200,6 +200,15 @@ function applyConfig(config) {
   state.shareEnabled = Boolean(config.shareEnabled);
 }
 
+function ignoreDSStoreEnabled() {
+  return state.settings?.ignoreDSStore !== false;
+}
+
+function filterVisibleEntries(entries) {
+  const ignore = ignoreDSStoreEnabled();
+  return (entries || []).filter((entry) => !api.isIgnoredName(entry?.name, ignore));
+}
+
 function showMessage(title, message) {
   dialogs.show({
     title,
@@ -230,6 +239,7 @@ function settingsPayload(form) {
     keepAwake: Boolean(form.elements.keepAwake?.checked),
     floatingEnabled: Boolean(form.elements.floatingEnabled?.checked),
     floatingPosition: String(form.elements.floatingPosition?.value || "top-center"),
+    ignoreDSStore: Boolean(form.elements.ignoreDSStore?.checked),
     downloadDir: String(data.get("downloadDir") || "").trim(),
   };
 }
@@ -323,7 +333,7 @@ async function performConnect(peer, credentials, targetPath, allowRetry) {
   state.page = "browser";
   state.selection = [];
   state.currentPath = result.path || "/";
-  state.entries = result.entries || [];
+  state.entries = filterVisibleEntries(result.entries);
   sortEntries();
   render();
 
@@ -381,7 +391,7 @@ async function loadDir(path, { renderAfter = true, preserveSelection = false } =
   if (result.device) Object.assign(peer, result.device);
   state.activePeer = peer;
   state.currentPath = result.path || path;
-  state.entries = result.entries || [];
+  state.entries = filterVisibleEntries(result.entries);
   if (preserveSelection) {
     const existingIds = new Set(state.entries.map((entry) => entry.id));
     state.selection = state.selection.filter((id) => existingIds.has(id));
@@ -687,8 +697,19 @@ async function uploadLocalPaths(localPaths, options = {}) {
     }
     return;
   }
-  const paths = (localPaths || []).filter(Boolean);
-  if (!paths.length) return;
+  const ignore = ignoreDSStoreEnabled();
+  const paths = (localPaths || []).filter(Boolean).filter((value) => {
+    const name = String(value).split(/[\\/]/).pop();
+    return !api.isIgnoredName(name, ignore);
+  });
+  if (!paths.length) {
+    toast("没有需要上传的文件", "info");
+    if (floatingDrop) {
+      await api.showMainWindow();
+      await api.notifyFloatingUploadFailed("没有需要上传的文件");
+    }
+    return;
+  }
   const remoteDir = floatingDrop ? "/" : state.currentPath;
 
   let inspection;

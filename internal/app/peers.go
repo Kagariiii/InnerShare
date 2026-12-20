@@ -275,7 +275,7 @@ func (s *Service) ConnectPeer(input ConnectPeerInput) PeerPathView {
 		OK:      true,
 		Device:  s.deviceView(device),
 		Path:    displayPeerPath(result.Path),
-		Entries: peerEntries(result.Entries),
+		Entries: peerEntries(result.Entries, s.store.Snapshot().IgnoreDSStore),
 	}
 }
 
@@ -318,7 +318,7 @@ func (s *Service) ListPeerDir(input ListPeerDirInput) PeerPathView {
 		OK:      true,
 		Device:  s.deviceView(device),
 		Path:    displayPeerPath(result.Path),
-		Entries: peerEntries(result.Entries),
+		Entries: peerEntries(result.Entries, s.store.Snapshot().IgnoreDSStore),
 	}
 }
 
@@ -661,9 +661,12 @@ func (s *Service) clearSession(deviceID string) {
 	s.peers.mu.Unlock()
 }
 
-func peerEntries(entries []peer.Entry) []PeerEntryView {
+func peerEntries(entries []peer.Entry, ignoreDSStore bool) []PeerEntryView {
 	views := make([]PeerEntryView, 0, len(entries))
 	for _, entry := range entries {
+		if ignoreDSStore && fsguard.IsIgnoredName(entry.Name) {
+			continue
+		}
 		views = append(views, PeerEntryView{
 			ID:            entry.Name,
 			Name:          entry.Name,

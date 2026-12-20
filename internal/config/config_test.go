@@ -43,6 +43,9 @@ func TestOpenCreatesDefaults(t *testing.T) {
 	if !cfg.FloatingEnabled || cfg.FloatingPosition != FloatingTopCenter {
 		t.Fatalf("悬浮窗默认设置不正确：enabled=%v position=%q", cfg.FloatingEnabled, cfg.FloatingPosition)
 	}
+	if !cfg.IgnoreDSStore {
+		t.Fatal("ignoreDSStore 默认应为 true")
+	}
 	if cfg.ShareEnabled {
 		t.Fatal("shareEnabled 默认应为 false")
 	}
@@ -106,6 +109,34 @@ func TestOpenOldConfigDefaultsFloatingSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	if reopened.Snapshot().FloatingEnabled {
+		t.Fatal("显式保存的关闭状态不应被默认值覆盖")
+	}
+}
+
+func TestOpenOldConfigDefaultsIgnoreDSStore(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	if err := os.WriteFile(path, []byte(`{"deviceId":"old-device","deviceName":"旧设备","username":"innershare","floatingEnabled":false}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := Open(dir)
+	if err != nil {
+		t.Fatalf("Open() 旧配置失败：%v", err)
+	}
+	if !store.Snapshot().IgnoreDSStore {
+		t.Fatal("旧配置缺少 ignoreDSStore 时应默认为开启")
+	}
+	if err := store.Update(func(cfg *Config) error {
+		cfg.IgnoreDSStore = false
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reopened.Snapshot().IgnoreDSStore {
 		t.Fatal("显式保存的关闭状态不应被默认值覆盖")
 	}
 }

@@ -826,6 +826,12 @@ func isPartFile(name string) bool {
 	return strings.HasSuffix(strings.ToLower(name), partSuffix)
 }
 
+// IsIgnoredName 判断文件名是否为客户端设置要求忽略的 .DS_Store。
+// 只按完整文件名匹配且不区分大小写（兼容 Windows 文件系统）。
+func IsIgnoredName(name string) bool {
+	return strings.EqualFold(name, ".DS_Store")
+}
+
 // within 判断 child 是否位于 root 内（root 本身算位于其内）。
 func within(root, child string) bool {
 	if root == "" || child == "" {

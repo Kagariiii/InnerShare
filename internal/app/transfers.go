@@ -208,16 +208,20 @@ func (s *Service) InspectUpload(input UploadInspectInput) UploadInspectView {
 		parent[entry.Name] = entry
 	}
 
+	ignoreDSStore := s.store.Snapshot().IgnoreDSStore
 	lister := &remoteLister{client: client, cache: map[string]map[string]peer.Entry{}}
 	items := make([]UploadItemInspect, 0, len(input.LocalPaths))
 	invalid := []InvalidUploadName{}
 	for _, localPath := range cleanLocalPaths(input.LocalPaths) {
-		info, statErr := os.Stat(localPath)
-		if statErr != nil {
-			invalid = append(invalid, InvalidUploadName{LocalPath: localPath, Name: filepath.Base(localPath), Message: "文件或文件夹不存在"})
+		name := filepath.Base(localPath)
+		if ignoreDSStore && fsguard.IsIgnoredName(name) {
 			continue
 		}
-		name := filepath.Base(localPath)
+		info, statErr := os.Stat(localPath)
+		if statErr != nil {
+			invalid = append(invalid, InvalidUploadName{LocalPath: localPath, Name: name, Message: "文件或文件夹不存在"})
+			continue
+		}
 		if err := fsguard.ValidateName(name); err != nil {
 			invalid = append(invalid, InvalidUploadName{LocalPath: localPath, Name: name, Message: fsguard.AsError(err).Message})
 			continue
@@ -237,7 +241,7 @@ func (s *Service) InspectUpload(input UploadInspectInput) UploadInspectView {
 		}
 		if info.IsDir() {
 			item.Size = 0
-			dirs, files, walkErr := inspectLocalFolder(localPath, item.RemotePath, item.Exists, lister)
+			dirs, files, walkErr := inspectLocalFolder(localPath, item.RemotePath, item.Exists, lister, ignoreDSStore)
 			if walkErr != nil {
 				invalid = append(invalid, InvalidUploadName{LocalPath: localPath, Name: name, Message: walkErr.Error()})
 				continue
@@ -274,8 +278,12 @@ func (s *Service) StartUpload(input StartUploadInput) TransferStartView {
 		return pathDepth(dirs[i]) < pathDepth(dirs[j])
 	})
 
+	ignoreDSStore := s.store.Snapshot().IgnoreDSStore
 	files := make([]transfer.FileSpec, 0, len(input.Files))
 	for _, file := range input.Files {
+		if ignoreDSStore && fsguard.IsIgnoredName(filepath.Base(file.LocalPath)) {
+			continue
+		}
 		info, err := os.Stat(file.LocalPath)
 		if err != nil || info.IsDir() {
 			return TransferStartView{OK: false, Code: fsguard.CodeNotFound, Message: fmt.Sprintf("无法读取本地文件：%s", filepath.Base(file.LocalPath)), TaskIDs: []string{}}
@@ -328,6 +336,7 @@ func (s *Service) StartDownload(input StartDownloadInput) TransferStartView {
 	defer client.Close()
 
 	cfg := s.store.Snapshot()
+	ignoreDSStore := cfg.IgnoreDSStore
 	downloadDir := strings.TrimSpace(cfg.DownloadDir)
 	if downloadDir == "" {
 		return TransferStartView{OK: false, Code: fsguard.CodeNotFound, Message: "请先在设置中选择下载位置", TaskIDs: []string{}}
@@ -346,12 +355,15 @@ func (s *Service) StartDownload(input StartDownloadInput) TransferStartView {
 			continue
 		}
 		name := safeLocalName(firstNonEmptyString(item.Name, path.Base(remotePath)))
+		if ignoreDSStore && fsguard.IsIgnoredName(name) {
+			continue
+		}
 		if item.IsDir {
 			topTarget := planner.unique(downloadDir, name)
 			if err := os.MkdirAll(topTarget, 0o755); err != nil {
 				return TransferStartView{OK: false, Code: fsguard.CodePermissionDenied, Message: "无法创建下载文件夹：" + fsguard.AsError(err).Message, TaskIDs: []string{}}
 			}
-			if err := collectRemoteFiles(client, remotePath, topTarget, 0, planner, &specs); err != nil {
+			if err := collectRemoteFiles(client, remotePath, topTarget, 0, planner, &specs, ignoreDSStore); err != nil {
 				return startFailureFromOperation(s.operationFailure(device, err))
 			}
 			if len(input.Items) == 1 {
@@ -532,7 +544,7 @@ func (l *remoteLister) entries(remoteDir string) (map[string]peer.Entry, error) 
 }
 
 // inspectLocalFolder 递归收集本地文件夹的目录和文件，并检查远程同名情况。
-func inspectLocalFolder(localRoot, remoteRoot string, remoteExists bool, lister *remoteLister) ([]string, []UploadFileInspect, error) {
+func inspectLocalFolder(localRoot, remoteRoot string, remoteExists bool, lister *remoteLister, ignoreDSStore bool) ([]string, []UploadFileInspect, error) {
 	dirs := []string{normalizeRemoteDir(remoteRoot)}
 	files := []UploadFileInspect{}
 	walkErr := filepath.WalkDir(localRoot, func(current string, entry os.DirEntry, err error) error {
@@ -540,6 +552,12 @@ func inspectLocalFolder(localRoot, remoteRoot string, remoteExists bool, lister 
 			return err
 		}
 		if current == localRoot {
+			return nil
+		}
+		if ignoreDSStore && fsguard.IsIgnoredName(entry.Name()) {
+			if entry.IsDir() {
+				return filepath.SkipDir
+			}
 			return nil
 		}
 		relative, relErr := filepath.Rel(localRoot, current)
@@ -586,7 +604,7 @@ func inspectLocalFolder(localRoot, remoteRoot string, remoteExists bool, lister 
 }
 
 // collectRemoteFiles 递归列出一个远程目录，并把其中的文件加入下载列表。
-func collectRemoteFiles(client *peer.Client, remoteDir, localDir string, depth int, planner *downloadPlanner, specs *[]transfer.FileSpec) error {
+func collectRemoteFiles(client *peer.Client, remoteDir, localDir string, depth int, planner *downloadPlanner, specs *[]transfer.FileSpec, ignoreDSStore bool) error {
 	if depth > maxDownloadDepth {
 		return errors.New("文件夹层级过深，已停止下载")
 	}
@@ -597,6 +615,9 @@ func collectRemoteFiles(client *peer.Client, remoteDir, localDir string, depth i
 		return err
 	}
 	for _, entry := range result.Entries {
+		if ignoreDSStore && fsguard.IsIgnoredName(entry.Name) {
+			continue
+		}
 		name := safeLocalName(entry.Name)
 		remotePath := remoteJoin(remoteDir, entry.Name)
 		localPath := planner.unique(localDir, name)
@@ -604,7 +625,7 @@ func collectRemoteFiles(client *peer.Client, remoteDir, localDir string, depth i
 			if err := os.MkdirAll(localPath, 0o755); err != nil {
 				return fmt.Errorf("无法创建本地文件夹：%s", fsguard.AsError(err).Message)
 			}
-			if err := collectRemoteFiles(client, remotePath, localPath, depth+1, planner, specs); err != nil {
+			if err := collectRemoteFiles(client, remotePath, localPath, depth+1, planner, specs, ignoreDSStore); err != nil {
 				return err
 			}
 			continue

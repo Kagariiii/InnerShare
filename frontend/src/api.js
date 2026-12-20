@@ -27,6 +27,11 @@ const demoFiles = {
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
+// 判断文件名是否应被“忽略 .DS_Store”设置过滤：仅完整匹配 .DS_Store，不区分大小写。
+export function isIgnoredName(name, ignoreDSStore = true) {
+  return Boolean(ignoreDSStore) && String(name ?? "").toLowerCase() === ".ds_store";
+}
+
 // Wails 原生宿主会注入 window._wails.flags；浏览器里直接打开 Vite 预览时没有它。
 const hasNativeHost = () => Boolean(window._wails?.flags);
 
@@ -74,7 +79,7 @@ function demoConfig() {
 }
 
 function demoSettings() {
-  return { autoStart: false, keepAwake: true, floatingEnabled: true, floatingPosition: "top-center", downloadDir: "/Users/lin/Downloads", logDir: "", version: "0.1.0" };
+  return { autoStart: false, keepAwake: true, floatingEnabled: true, floatingPosition: "top-center", ignoreDSStore: true, downloadDir: "/Users/lin/Downloads", logDir: "", version: "0.1.0" };
 }
 
 const demoMarkdown = `# InnerShare 共享说明

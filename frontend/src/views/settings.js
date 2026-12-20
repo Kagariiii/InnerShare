@@ -7,6 +7,7 @@ export function renderSettings({ settings, language = "zh-CN", languages = [] })
   const keepAwake = Boolean(settings?.keepAwake);
   const floatingEnabled = settings?.floatingEnabled !== false;
   const floatingPosition = settings?.floatingPosition || "top-center";
+  const ignoreDSStore = settings?.ignoreDSStore !== false;
   const downloadDir = settings?.downloadDir || "";
   const version = settings?.version || "0.1.0";
   const languageOptions = languages.map(({ value, label }) => `<option value="${escapeHtml(value)}" ${language === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("");
@@ -45,6 +46,7 @@ export function renderSettings({ settings, language = "zh-CN", languages = [] })
       <section class="settings-card download-card">
         <div class="card-title-row"><h2>文件与日志</h2></div>
         <div class="preference-list">
+          <label class="preference-row"><span class="preference-icon" aria-hidden="true">⊘</span><span class="preference-copy"><strong>忽略 .DS_Store 文件</strong><small>开启后不显示、不上传、不下载 macOS 生成的 .DS_Store 文件</small></span><input class="switch-input" name="ignoreDSStore" type="checkbox" ${ignoreDSStore ? "checked" : ""}><span class="switch-ui"></span></label>
           <div class="preference-row">
             <span class="preference-icon" aria-hidden="true">↓</span>
             <label class="preference-copy" for="download-dir"><strong>下载位置</strong><small>下载的文件会保存到这里</small></label>

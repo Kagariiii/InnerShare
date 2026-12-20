@@ -84,6 +84,7 @@ type Config struct {
 	AutoStart        bool                 `json:"autoStart"`
 	FloatingEnabled  bool                 `json:"floatingEnabled"`
 	FloatingPosition string               `json:"floatingPosition"`
+	IgnoreDSStore    bool                 `json:"ignoreDSStore"`
 	DownloadDir      string               `json:"downloadDir"`
 	ManualPeers      []ManualPeer         `json:"manualPeers"`
 	KnownPeers       map[string]KnownPeer `json:"knownPeers"`
@@ -123,6 +124,7 @@ func Default() Config {
 		KeepAwake:        true,
 		FloatingEnabled:  true,
 		FloatingPosition: "top-center",
+		IgnoreDSStore:    true,
 		DownloadDir:      downloadDir,
 		ManualPeers:      []ManualPeer{},
 		KnownPeers:       map[string]KnownPeer{},
@@ -204,6 +206,9 @@ func decode(data []byte) (Config, error) {
 	}
 	if _, exists := fields["floatingEnabled"]; !exists {
 		cfg.FloatingEnabled = true
+	}
+	if _, exists := fields["ignoreDSStore"]; !exists {
+		cfg.IgnoreDSStore = true
 	}
 	return cfg, nil
 }
