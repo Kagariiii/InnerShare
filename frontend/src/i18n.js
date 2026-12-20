@@ -69,6 +69,7 @@ const translations = {
     "在线": "Online",
     "离线": "Offline",
     " · 手动": " · Manual",
+    "手动": "Manual",
     "更多操作": "More actions",
     "手动添加设备": "Add device manually",
     "设置": "Settings",

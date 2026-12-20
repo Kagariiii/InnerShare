@@ -18,6 +18,7 @@ export function renderSettings({ settings, language = "zh-CN", languages = [] })
 
   return `<section class="settings-page">
     <header class="page-header settings-header"><h1>设置</h1><button class="button button-primary button-compact" type="button" data-action="save-settings">保存设置</button></header>
+    <div class="page-scroll">
     <form id="settings-form" onsubmit="return false">
       <section class="settings-card preferences-card">
         <div class="card-title-row"><h2>应用行为</h2></div>
@@ -37,5 +38,6 @@ export function renderSettings({ settings, language = "zh-CN", languages = [] })
       </section>
       <span class="version-label">InnerShare <b>${escapeHtml(version)}</b></span>
     </form>
+    </div>
   </section>`;
 }

@@ -65,18 +65,14 @@ const icons = {
 };
 
 function render({ preserveScroll = false } = {}) {
-  const mainScrollTop = preserveScroll ? app.querySelector(".main-content")?.scrollTop ?? 0 : 0;
+  const pageScrollTop = preserveScroll ? app.querySelector(".page-scroll")?.scrollTop ?? 0 : 0;
   const fileScrollTop = preserveScroll ? app.querySelector(".file-list-wrap")?.scrollTop ?? 0 : 0;
   const entries = state.entries;
   app.innerHTML = `
     <div class="app-shell${state.page === "myshare" ? " is-myshare" : ""}" data-file-drop-target="app">
       <aside class="sidebar">
-        <div class="brand">${state.page === "myshare" ? `<img src="${brandIcon}" alt="">` : icons.brand}<span>InnerShare</span></div>
+        <div class="brand"><img src="${brandIcon}" alt=""><span>InnerShare</span></div>
         ${renderDevices({ peers: state.peers, shareEnabled: state.shareEnabled, localAddress: state.localAddress, activePeer: state.activePeer, page: state.page })}
-        ${state.page === "myshare" ? "" : `<div class="sidebar-footer">
-          <div class="sidebar-footnote"><span class="status-dot is-online"></span> 局域网设备自动发现</div>
-          <div class="sidebar-version">版本 ${state.settings?.version || "0.1.0"}</div>
-        </div>`}
       </aside>
       <main class="main-area">
         <div class="main-content">
@@ -93,9 +89,9 @@ function render({ preserveScroll = false } = {}) {
     </div>`;
   translateDOM(app);
   if (preserveScroll) {
-    const mainContent = app.querySelector(".main-content");
+    const pageScroll = app.querySelector(".page-scroll");
     const fileList = app.querySelector(".file-list-wrap");
-    if (mainContent) mainContent.scrollTop = mainScrollTop;
+    if (pageScroll) pageScroll.scrollTop = pageScrollTop;
     if (fileList) fileList.scrollTop = fileScrollTop;
   }
 }
@@ -1217,7 +1213,7 @@ try {
 render();
 void api.getLocalAddresses().then(([address]) => {
   state.localAddress = address || "";
-  if (state.page === "myshare") renderSidebar();
+  if (app.querySelector(".device-nav")) renderSidebar();
 }).catch(() => {});
 if (state.config?.warning) {
   showMessage("配置文件已重置", state.config.warning);

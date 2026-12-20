@@ -54,6 +54,11 @@
   --color-on-primary: #000000;
 
   --color-sidebar: var(--color-surface-muted);
+  --app-fill: linear-gradient(to bottom, #ffffff 0%, #ffffff 46%, #f4f9ff 70%, #e7f3ff 88%, #dfeffe 100%);
+  --sidebar-fill: var(--app-fill);
+  --sidebar-item-active: #edf0f2;
+  --sidebar-badge-fill: #ffffff;
+  --sidebar-badge-border: var(--color-border-subtle);
   --color-switch-knob: #ffffff;
   --color-success-soft: #e8f7ef;
   --color-warning-soft: #fff5df;
@@ -118,6 +123,11 @@
     --color-danger: #ff7774;
 
     --color-sidebar: #0d0d0d;
+    --app-fill: linear-gradient(to bottom, #000000 0%, #000000 46%, #011424 72%, #01233f 88%, #022d52 100%);
+    --sidebar-fill: var(--app-fill);
+    --sidebar-item-active: #333333;
+    --sidebar-badge-fill: #262626;
+    --sidebar-badge-border: #3a3a3a;
     --color-switch-knob: #e0e0e0;
     --color-success-soft: #1d3b31;
     --color-warning-soft: #3c3323;

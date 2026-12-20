@@ -28,6 +28,7 @@ export function renderMyShare({ shareEnabled, config }) {
         <span>点击「保存更改」后，下方的设置才会生效</span>
       </div>
     </header>
+    <div class="page-scroll">
     ${shareError ? `<div class="share-alert" role="alert"><span class="share-alert-icon">!</span><div><b>共享未能正常运行</b><p>${escapeHtml(shareError)}</p></div></div>` : ""}
     <form id="share-form" class="settings-form" onsubmit="return false">
       <input type="hidden" name="peerPort" value="${peerPort}">
@@ -66,5 +67,6 @@ export function renderMyShare({ shareEnabled, config }) {
         </div>
       </section>
     </form>
+    </div>
   </section>`;
 }
