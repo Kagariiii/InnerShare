@@ -56,6 +56,7 @@ const state = {
   transferVisible: false,
   transfers: [],
   connectingPeerId: null,
+  refreshing: false,
 };
 filesDroppedHandler = handleDroppedFiles;
 
@@ -65,6 +66,7 @@ const icons = {
 };
 
 function render({ preserveScroll = false } = {}) {
+  closeContextMenu();
   const pageScrollTop = preserveScroll ? app.querySelector(".page-scroll")?.scrollTop ?? 0 : 0;
   const fileScrollTop = preserveScroll ? app.querySelector(".file-list-wrap")?.scrollTop ?? 0 : 0;
   const entries = state.entries;
@@ -81,6 +83,7 @@ function render({ preserveScroll = false } = {}) {
             state.page === "browser" ? renderBrowser({
               peer: state.activePeer, path: state.currentPath, entries,
               selection: state.selection, sortBy: state.sortBy, sortDirection: state.sortDirection,
+              refreshing: state.refreshing,
             }) : renderWelcome()}
         </div>
         ${renderTransfers({ tasks: state.transfers, expanded: state.transferExpanded, visible: state.transferVisible })}
@@ -330,7 +333,7 @@ async function performConnect(peer, credentials, targetPath, allowRetry) {
   return true;
 }
 
-async function loadDir(path, { renderAfter = true } = {}) {
+async function loadDir(path, { renderAfter = true, preserveSelection = false } = {}) {
   const peer = state.activePeer;
   if (!peer) return false;
 
@@ -379,10 +382,36 @@ async function loadDir(path, { renderAfter = true } = {}) {
   state.activePeer = peer;
   state.currentPath = result.path || path;
   state.entries = result.entries || [];
-  state.selection = [];
+  if (preserveSelection) {
+    const existingIds = new Set(state.entries.map((entry) => entry.id));
+    state.selection = state.selection.filter((id) => existingIds.has(id));
+  } else {
+    state.selection = [];
+  }
   sortEntries();
   if (renderAfter) render();
   return true;
+}
+
+async function refreshCurrentDir() {
+  const peer = state.activePeer;
+  if (!peer) return false;
+  if (!peer.online) {
+    toast("设备已离线", "error");
+    return false;
+  }
+  if (state.refreshing) return false;
+  state.refreshing = true;
+  render({ preserveScroll: true });
+  let ok = false;
+  try {
+    ok = await loadDir(state.currentPath, { renderAfter: false, preserveSelection: true });
+  } finally {
+    state.refreshing = false;
+    if (state.page === "browser") render({ preserveScroll: true });
+  }
+  if (ok) toast("已刷新");
+  return ok;
 }
 
 function currentEntry(id) {
@@ -435,8 +464,99 @@ function sortEntries() {
   });
 }
 
+let browserMoreMenuCleanup = null;
+
+function closeBrowserMoreMenu({ restoreFocus = false } = {}) {
+  if (!browserMoreMenuCleanup) return;
+  const cleanup = browserMoreMenuCleanup;
+  browserMoreMenuCleanup = null;
+  cleanup(restoreFocus);
+}
+
 function closeContextMenu() {
+  closeBrowserMoreMenu();
   app.querySelectorAll(".context-menu").forEach((menu) => menu.remove());
+}
+
+function showBrowserMoreMenu(trigger) {
+  const alreadyOpen = browserMoreMenuCleanup?.trigger === trigger;
+  closeContextMenu();
+  if (alreadyOpen || !trigger) return;
+
+  const offline = state.activePeer?.online === false;
+  const singleSelection = state.selection.length === 1;
+  const menu = document.createElement("div");
+  menu.className = "popover context-menu browser-more-menu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", "更多操作");
+  menu.tabIndex = -1;
+  menu.innerHTML = `
+    <button type="button" role="menuitem" data-action="toolbar-mkdir" ${offline ? "disabled" : ""}>新建文件夹</button>
+    <button type="button" role="menuitem" data-action="toolbar-rename" ${singleSelection && !offline ? "" : "disabled"}>重命名</button>
+    <div class="context-divider" role="separator"></div>
+    <button type="button" role="menuitem" data-action="show-transfers" ${offline ? "disabled" : ""}>传输记录</button>`;
+  app.append(menu);
+  trigger.setAttribute("aria-expanded", "true");
+
+  const rect = trigger.getBoundingClientRect();
+  const width = menu.offsetWidth;
+  const height = menu.offsetHeight;
+  const left = Math.min(Math.max(rect.right - width, 8), window.innerWidth - width - 8);
+  const top = Math.min(Math.max(rect.bottom + 6, 8), window.innerHeight - height - 8);
+  menu.style.left = `${left}px`;
+  menu.style.top = `${top}px`;
+
+  const enabledItems = () => Array.from(menu.querySelectorAll('button[role="menuitem"]:not(:disabled)'));
+  const onPointerDown = (event) => {
+    if (!menu.contains(event.target) && !trigger.contains(event.target)) closeBrowserMoreMenu();
+  };
+  const onKeyDown = (event) => {
+    const items = enabledItems();
+    const currentIndex = items.indexOf(document.activeElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeBrowserMoreMenu({ restoreFocus: true });
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!items.length) return;
+      const delta = event.key === "ArrowDown" ? 1 : -1;
+      const nextIndex = currentIndex < 0
+        ? (delta > 0 ? 0 : items.length - 1)
+        : (currentIndex + delta + items.length) % items.length;
+      items[nextIndex].focus();
+      return;
+    }
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!items.length) return;
+      items[event.key === "Home" ? 0 : items.length - 1].focus();
+      return;
+    }
+    if (event.key === "Tab") {
+      closeBrowserMoreMenu();
+      return;
+    }
+    if (event.key === " " && event.target.closest('button[role="menuitem"]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.target.disabled) event.target.click();
+    }
+  };
+
+  document.addEventListener("pointerdown", onPointerDown);
+  menu.addEventListener("keydown", onKeyDown);
+  browserMoreMenuCleanup = Object.assign((restoreFocus = false) => {
+    document.removeEventListener("pointerdown", onPointerDown);
+    menu.remove();
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus();
+  }, { trigger });
+  (enabledItems()[0] || menu).focus();
 }
 
 function showPeerMenu(peer, x, y) {
@@ -895,6 +1015,8 @@ app.addEventListener("click", async (event) => {
     return;
   }
   const { action, id, sort } = target.dataset;
+  if (action === "browser-more") { showBrowserMoreMenu(target); return; }
+  if (target.closest(".context-menu")) closeContextMenu();
   if (action === "nav-myshare") { state.page = "myshare"; render(); return; }
   if (action === "nav-settings") { state.page = "settings"; render(); return; }
   if (action === "nav-home") { state.page = "devices"; state.activePeer = null; render(); return; }
@@ -964,7 +1086,7 @@ app.addEventListener("click", async (event) => {
     return;
   }
   if (action === "refresh") {
-    if (await loadDir(state.currentPath)) toast("已刷新");
+    await refreshCurrentDir();
     return;
   }
   if (action === "up") {
@@ -1020,7 +1142,7 @@ app.addEventListener("click", async (event) => {
   if (action === "toolbar-rename" || action === "context-rename") { await renameSelection(); return; }
   if (action === "toolbar-delete" || action === "context-delete") { await deleteSelection(); return; }
   if (action === "context-refresh") {
-    if (await loadDir(state.currentPath)) toast("已刷新");
+    await refreshCurrentDir();
     return;
   }
   if (action === "manual-add") {

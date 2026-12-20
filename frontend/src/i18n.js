@@ -131,6 +131,8 @@ const translations = {
     "下载": "Download",
     "删除": "Delete",
     "刷新": "Refresh",
+    "正在刷新…": "Refreshing…",
+    "更多": "More",
     "已刷新": "Refreshed",
     "输入设备 IP 地址，可选端口（默认 45200）": "Enter the device IP address, with an optional port (default 45200)",
     "192.168.1.20 或 192.168.1.20:45200": "192.168.1.20 or 192.168.1.20:45200",
