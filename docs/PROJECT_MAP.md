@@ -1,6 +1,6 @@
 # InnerShare 项目说明
 
-局域网文件夹共享桌面应用，支持 macOS 和 Windows。功能：共享本机一个文件夹；通过 mDNS 自动发现其他 InnerShare 设备，浏览、上传、下载、重命名、新建、删除，预览图片（含 HEIC）、PDF、txt、md；可选 HTTP、WebDAV、SFTP 协议供第三方软件使用；常驻托盘或状态栏，支持开机自启和防睡眠。界面支持简体中文与英文。1.0.1 新增设备列表显示 IP 地址、悬浮窗快速上传。当前版本 1.0.1；1.0.0 功能已验收，1.0.1 新增功能待手动验收。
+局域网文件夹共享桌面应用，支持 macOS 和 Windows。功能：共享本机一个文件夹；通过 mDNS 自动发现其他 InnerShare 设备，浏览、上传、下载、重命名、新建、删除，预览图片（含 HEIC）、PDF、txt、md；可选 HTTP、WebDAV、SFTP 协议供第三方软件使用；常驻托盘或状态栏，支持开机自启和防睡眠。界面支持简体中文与英文。当前版本 1.0.3，新增界面改版（浅色/深色主题、固定页头、卡片与弹窗）、设备共享页刷新按钮和“更多”菜单、忽略 `.DS_Store` 和 `._` 文件设置；1.0.3 新增功能待手动验收。
 
 技术栈：Wails v3、Go 1.26+、原生 JavaScript + Vite（不用框架）。
 
@@ -42,7 +42,9 @@
 | `internal/logx`、`buildinfo` | 日志轮转；区分开发版和正式版构建 |
 | `frontend/src/api.js` | 前端调用 Go 和监听事件的唯一封装层，包含悬浮窗设备、预览与拖放上传接口 |
 | `frontend/src/i18n.js` | 首次启动语言检测、语言偏好保存和界面翻译，含悬浮窗词条 |
-| `frontend/src/views/` | `devices.js` 左侧栏，`browser.js` 文件浏览器，`myshare.js` 我的共享，`settings.js` 设置（含悬浮窗选项） |
+| `frontend/src/main.js` | 主窗口状态与交互：路由、文件操作、刷新与“更多”菜单、忽略文件过滤、悬浮窗上传转发 |
+| `frontend/src/views/` | `devices.js` 左侧栏，`browser.js` 文件浏览器（含刷新和“更多”），`myshare.js` 我的共享，`settings.js` 设置（含悬浮窗、忽略 `.DS_Store`） |
+| `frontend/src/components/` | `dialog.js` 弹窗，`preview.js` 预览，`transfers.js` 传输面板 |
 | `frontend/src/floating.js`、`frontend/floating.html` | 悬浮窗独立页面：设备卡片、每卡片原生文件拖放接管与上传状态 |
 | `frontend/src/styles/` | `theme.css` 深浅色、字体、间距及圆角变量，`app.css` 主界面布局及公共组件样式，`floating.css` 悬浮窗布局 |
 | `frontend/vite.config.js` | Vite 多页面构建（主窗口和悬浮窗） |

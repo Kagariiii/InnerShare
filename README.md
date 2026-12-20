@@ -4,13 +4,16 @@
 
 InnerShare is a desktop app built with Wails v3, Go, and vanilla JavaScript (Vite). It shares a folder on your local network, discovers other InnerShare devices automatically, and lets you browse and transfer files between them.
 
-Current version: 1.0.1.
+Current version: 1.0.3.
 
 ## Features
 
 - Share one folder from your computer and discover other InnerShare devices on the same network automatically (via mDNS).
 - Browse, upload, download, rename, create, and delete files and folders.
 - Preview images (including HEIC), PDF, txt, and md files.
+- Redesigned interface (new in 1.0.3) with a consistent light and dark theme, fixed page headers, card-based layouts, and unified dialogs.
+- Refresh button and a "More" menu (New Folder, Rename, Transfer History) on the device share page (new in 1.0.3).
+- Ignore `.DS_Store` and `._` files option in Settings (new in 1.0.3, on by default): ignores these macOS files when browsing, uploading, and downloading.
 - Show the IP address of each device in the device list (new in 1.0.1).
 - Quick upload from a floating window (new in 1.0.1): when you drag files or folders in Finder on macOS or File Explorer on Windows, a floating window appears around the screen with your connected devices. Drop files onto a device's card to upload them to the root of that device's shared folder. You can turn this on or off in Settings and choose where the window appears (top or bottom center, or any of the four corners).
 - Optional HTTP, WebDAV, and SFTP access for third-party software.
